@@ -1,0 +1,41 @@
+
+---
+interface Props {
+  variant?: "text" | "circle" | "rect";
+  width?: string;
+  height?: string;
+  animated?: boolean;
+  class?: string;
+}
+
+const {
+  variant = "text",
+  width,
+  height,
+  animated = true,
+  class: className = "",
+} = Astro.props;
+
+const variants = {
+  text: "h-4 w-full rounded-md",
+  circle: "size-12 rounded-full",
+  rect: "h-32 w-full rounded-xl",
+};
+
+const skeletonStyle = [
+  width ? `width: ${width}` : "",
+  height ? `height: ${height}` : "",
+].filter(Boolean).join("; ");
+
+---
+
+<span
+  aria-hidden="true"
+  class:list={[
+    "block bg-slate-200",
+    variants[variant],
+    animated ? "animate-pulse" : "",
+    className,
+  ]}
+  style={skeletonStyle || undefined}
+></span>

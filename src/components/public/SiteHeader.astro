@@ -1,0 +1,95 @@
+
+---
+import { publicNavigation } from "../../lib/navigation-config";
+
+interface Props {
+  dealerName?: string;
+  logoText?: string;
+}
+
+const {
+  dealerName = "Business Name",
+  logoText = "BRAND",
+} = Astro.props;
+---
+
+<header class="sticky top-0 z-40 w-full border-b border-slate-200 bg-white">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8">
+
+    <!-- Brand -->
+    <a
+      href="/"
+      class="flex shrink-0 items-center gap-3"
+      aria-label={`${dealerName} - Home`}
+    >
+      <span class="flex h-11 items-center rounded-lg bg-red-600 px-3 text-lg font-black tracking-wide text-white">
+        {logoText}
+      </span>
+
+      <span class="hidden text-sm font-bold leading-tight text-slate-900 sm:block">
+        {dealerName}
+      </span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav aria-label="Main navigation" class="hidden items-center gap-7 md:flex">
+      {publicNavigation.map((item) => (
+        <a
+          href={item.href}
+          class="text-sm font-medium text-slate-600 transition-colors hover:text-red-600"
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Contact Button -->
+    <a
+      href="/kontak"
+      class="hidden rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 md:inline-flex"
+    >
+      Hubungi Kami
+    </a>
+
+    <!-- Mobile Menu -->
+    <details class="relative md:hidden">
+      <summary
+        class="flex size-10 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden"
+        aria-label="Open navigation menu"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+        </svg>
+      </summary>
+
+      <nav
+        aria-label="Mobile navigation"
+        class="absolute right-0 top-14 z-50 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+      >
+        {publicNavigation.map((item) => (
+          <a
+            href={item.href}
+            class="block rounded-lg px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-red-600"
+          >
+            {item.label}
+          </a>
+        ))}
+
+        <a
+          href="/kontak"
+          class="mt-2 block rounded-lg bg-red-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-red-700"
+        >
+          Hubungi Kami
+        </a>
+      </nav>
+    </details>
+
+  </div>
+</header>

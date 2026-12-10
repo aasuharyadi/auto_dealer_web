@@ -1,0 +1,118 @@
+
+---
+interface CategoryItem {
+  name: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  href?: string;
+}
+
+interface Props {
+  title?: string;
+  description?: string;
+  categories: CategoryItem[];
+  columns?: 2 | 3 | 4;
+  class?: string;
+}
+
+const {
+  title = "Explore Our Categories",
+  description,
+  categories,
+  columns = 3,
+  class: className = "",
+} = Astro.props;
+
+const columnClass = {
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+}[columns];
+---
+
+<section class:list={["w-full", className]}>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+    <!-- Section Heading -->
+    <div class="mb-8 max-w-2xl">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        {title}
+      </h2>
+
+      {description && (
+        <p class="mt-3 text-base leading-7 text-slate-600">
+          {description}
+        </p>
+      )}
+    </div>
+
+    <!-- Category Grid -->
+    {categories.length > 0 ? (
+      <div class:list={[
+        "grid grid-cols-1 gap-6 sm:grid-cols-2",
+        columnClass,
+      ]}>
+        {categories.map((category) => (
+          <article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-lg">
+
+            <div class="relative overflow-hidden bg-slate-100">
+              {category.image ? (
+                <img
+                  src={category.image}
+                  alt={category.imageAlt || category.name}
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              ) : (
+                <div class="flex aspect-[4/3] items-center justify-center text-sm text-slate-400">
+                  Category Image
+                </div>
+              )}
+            </div>
+
+            <div class="p-5">
+              <h3 class="text-lg font-bold text-slate-900">
+                {category.href ? (
+                  <a
+                    href={category.href}
+                    class="transition-colors hover:text-red-600"
+                  >
+                    {category.name}
+                  </a>
+                ) : (
+                  category.name
+                )}
+              </h3>
+
+              {category.description && (
+                <p class="mt-2 text-sm leading-6 text-slate-600">
+                  {category.description}
+                </p>
+              )}
+
+              {category.href && (
+                <a
+                  href={category.href}
+                  class="mt-4 inline-flex items-center text-sm font-semibold text-red-600 hover:text-red-700"
+                >
+                  Explore Category
+                  <span class="ml-2" aria-hidden="true">→</span>
+                </a>
+              )}
+            </div>
+
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
+        <p class="text-sm text-slate-600">
+          No categories available at the moment.
+        </p>
+      </div>
+    )}
+
+  </div>
+</section>

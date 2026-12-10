@@ -1,0 +1,133 @@
+
+---
+import PublicLayout from "../../layouts/PublicLayout.astro";
+import SiteHeader from "../../components/public/SiteHeader.astro";
+import PublicFooter from "../../components/public/PublicFooter.astro";
+import Badge from "../../components/ui/Badge.astro";
+
+import { promotions } from "../../lib/promotion-data";
+
+export function getStaticPaths() {
+  return promotions.map((promotion) => ({
+    params: {
+      slug: promotion.slug,
+    },
+    props: {
+      promotion,
+    },
+  }));
+}
+
+type Promotion = (typeof promotions)[number];
+
+interface Props {
+  promotion: Promotion;
+}
+
+const { promotion } = Astro.props;
+
+const statusLabel = {
+  active: "Sedang Berlangsung",
+  upcoming: "Segera Hadir",
+  ended: "Telah Berakhir",
+};
+
+const badgeVariant = {
+  active: "success",
+  upcoming: "info",
+  ended: "secondary",
+} as const;
+---
+
+<PublicLayout
+  title={`${promotion.title} | Honda Dealer Jakarta`}
+  description={promotion.description}
+>
+  <SiteHeader dealerName="Honda Dealer Jakarta" logoText="HONDA" />
+
+  <main>
+    <!-- Breadcrumb -->
+    <section class="border-b border-slate-200 bg-slate-50">
+      <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="text-sm text-slate-500">
+          <a href="/" class="hover:text-red-600">Beranda</a>
+          <span class="mx-2">/</span>
+          <a href="/promo" class="hover:text-red-600">Promo</a>
+          <span class="mx-2">/</span>
+          <span class="font-medium text-slate-900">
+            {promotion.title}
+          </span>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Promotion Detail -->
+    <section class="py-12 sm:py-16">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <img
+            src={promotion.image}
+            alt={promotion.imageAlt}
+            class="aspect-[16/9] w-full object-cover"
+          />
+
+          <div class="p-6 sm:p-10">
+            <Badge variant={badgeVariant[promotion.status]}>
+              {statusLabel[promotion.status]}
+            </Badge>
+
+            <h1 class="mt-5 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              {promotion.title}
+            </h1>
+
+            <div class="mt-5 flex flex-wrap gap-4 text-sm text-slate-500">
+              <span>
+                Periode: {promotion.period}
+              </span>
+            </div>
+
+            <div class="mt-8 border-t border-slate-200 pt-8">
+              <h2 class="text-xl font-bold text-slate-900">
+                Informasi Promosi
+              </h2>
+
+              <p class="mt-4 leading-7 text-slate-600">
+                {promotion.description}
+              </p>
+            </div>
+
+            <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+              <a
+                href={promotion.href}
+                class="inline-flex items-center justify-center rounded-lg bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-700"
+              >
+                Hubungi Dealer
+              </a>
+
+              <a
+                href="/promo"
+                class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Kembali ke Promo
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <PublicFooter
+    businessName="Honda Dealer Jakarta"
+    description="Dealer resmi pilihan untuk kebutuhan sepeda motor Honda Anda."
+    address="Jakarta, Indonesia"
+    email="info@hondadealer.example"
+    phone="021-12345678"
+    navigation={[
+      { label: "Beranda", href: "/" },
+      { label: "Katalog Motor", href: "/motor" },
+      { label: "Promo", href: "/promo" },
+      { label: "Kontak", href: "/kontak" },
+    ]}
+  />
+</PublicLayout>

@@ -1,0 +1,229 @@
+
+---
+import PublicLayout from "../../layouts/PublicLayout.astro";
+import SiteHeader from "../../components/public/SiteHeader.astro";
+import PublicFooter from "../../components/public/PublicFooter.astro";
+import Badge from "../../components/ui/Badge.astro";
+
+import { promotions } from "../../lib/promotion-data";
+
+const activePromotions = promotions.filter(
+  (promotion) => promotion.status === "active"
+);
+
+const upcomingPromotions = promotions.filter(
+  (promotion) => promotion.status === "upcoming"
+);
+
+const endedPromotions = promotions.filter(
+  (promotion) => promotion.status === "ended"
+);
+
+const statusLabel = {
+  active: "Sedang Berlangsung",
+  upcoming: "Segera Hadir",
+  ended: "Telah Berakhir",
+};
+---
+
+<PublicLayout
+  title="Promo Honda | Honda Dealer Jakarta"
+  description="Temukan informasi promo dan penawaran menarik dari Honda Dealer Jakarta."
+>
+  <SiteHeader dealerName="Honda Dealer Jakarta" logoText="HONDA" />
+
+  <main>
+    <!-- Page Header -->
+    <section class="bg-slate-50 py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <p class="mb-3 text-sm font-semibold uppercase tracking-wider text-red-600">
+          Penawaran Spesial
+        </p>
+
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          Promo & Penawaran
+        </h1>
+
+        <p class="mt-4 max-w-2xl text-slate-600">
+          Temukan berbagai informasi promosi dan penawaran menarik
+          untuk motor Honda pilihan Anda.
+        </p>
+      </div>
+    </section>
+
+    <!-- Active Promotions -->
+    <section class="py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+          <h2 class="text-2xl font-bold text-slate-900">
+            Promo Sedang Berlangsung
+          </h2>
+          <p class="mt-2 text-slate-600">
+            Penawaran yang dapat Anda nikmati saat ini.
+          </p>
+        </div>
+
+        {activePromotions.length > 0 ? (
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {activePromotions.map((promotion) => (
+              <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <img
+                  src={promotion.image}
+                  alt={promotion.imageAlt}
+                  class="aspect-[4/3] w-full object-cover"
+                  loading="lazy"
+                />
+
+                <div class="p-6">
+                  <Badge variant="success">
+                    {statusLabel[promotion.status]}
+                  </Badge>
+
+                  <h3 class="mt-4 text-xl font-bold text-slate-900">
+                    {promotion.title}
+                  </h3>
+
+                  <p class="mt-3 text-sm leading-6 text-slate-600">
+                    {promotion.description}
+                  </p>
+
+                  <p class="mt-4 text-sm text-slate-500">
+                    Periode: {promotion.period}
+                  </p>
+
+                  <a
+                    href={`/promo/${promotion.slug}`}
+                    class="mt-6 inline-flex items-center font-semibold text-red-600 hover:text-red-700"
+                  >
+                    {promotion.buttonText || "Lihat Detail"}
+                    <span aria-hidden="true" class="ml-2">→</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="rounded-xl border border-slate-200 p-8 text-center text-slate-500">
+            Belum ada promo yang sedang berlangsung.
+          </p>
+        )}
+      </div>
+    </section>
+
+    <!-- Upcoming Promotions -->
+    <section class="bg-slate-50 py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl font-bold text-slate-900">
+          Promo Mendatang
+        </h2>
+
+        <p class="mt-2 mb-8 text-slate-600">
+          Nantikan penawaran menarik berikutnya.
+        </p>
+
+        {upcomingPromotions.length > 0 ? (
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {upcomingPromotions.map((promotion) => (
+              <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                <img
+                  src={promotion.image}
+                  alt={promotion.imageAlt}
+                  class="aspect-[4/3] w-full object-cover"
+                  loading="lazy"
+                />
+
+                <div class="p-6">
+                  <Badge variant="info">
+                    {statusLabel[promotion.status]}
+                  </Badge>
+
+                  <h3 class="mt-4 text-xl font-bold text-slate-900">
+                    {promotion.title}
+                  </h3>
+
+                  <p class="mt-3 text-sm leading-6 text-slate-600">
+                    {promotion.description}
+                  </p>
+
+                  <p class="mt-4 text-sm text-slate-500">
+                    Periode: {promotion.period}
+                  </p>
+                  <a
+                    href={`/promo/${promotion.slug}`}
+                    class="mt-6 inline-flex items-center font-semibold text-red-600 hover:text-red-700"
+                  >
+                    {promotion.buttonText || "Lihat Detail"}
+                    <span aria-hidden="true" class="ml-2">→</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-500">
+            Belum ada promo mendatang.
+          </p>
+        )}
+      </div>
+    </section>
+
+    <!-- Ended Promotions -->
+    <section class="py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl font-bold text-slate-900">
+          Promo Sebelumnya
+        </h2>
+
+        <p class="mt-2 mb-8 text-slate-600">
+          Lihat program promosi yang telah berakhir.
+        </p>
+
+        {endedPromotions.length > 0 ? (
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {endedPromotions.map((promotion) => (
+              <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white opacity-80">
+                <img
+                  src={promotion.image}
+                  alt={promotion.imageAlt}
+                  class="aspect-[4/3] w-full object-cover grayscale"
+                  loading="lazy"
+                />
+
+                <div class="p-6">
+                  <Badge variant="secondary">
+                    {statusLabel[promotion.status]}
+                  </Badge>
+
+                  <h3 class="mt-4 text-xl font-bold text-slate-900">
+                    {promotion.title}
+                  </h3>
+
+                  <p class="mt-3 text-sm leading-6 text-slate-600">
+                    {promotion.description}
+                  </p>
+
+                  <p class="mt-4 text-sm text-slate-500">
+                    Periode: {promotion.period}
+                  </p>
+                  <a
+                    href={`/promo/${promotion.slug}`}
+                    class="mt-6 inline-flex items-center font-semibold text-red-600 hover:text-red-700"
+                  >
+                    {promotion.buttonText || "Lihat Detail"}
+                    <span aria-hidden="true" class="ml-2">→</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="rounded-xl border border-slate-200 p-8 text-center text-slate-500">
+            Belum ada riwayat promosi.
+          </p>
+        )}
+      </div>
+    </section>
+  </main>
+
+  <PublicFooter/>
+</PublicLayout>

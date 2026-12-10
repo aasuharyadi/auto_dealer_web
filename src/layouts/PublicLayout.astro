@@ -1,0 +1,33 @@
+
+---
+import "../styles/global.css";
+import { siteConfig } from "../lib/site-config";
+import SEOHead from "../components/public/SEOHead.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = siteConfig.name,
+  description = siteConfig.description,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+
+    <SEOHead
+      title={title}
+      description={description}
+    />
+  </head>
+
+  <body class="min-h-screen bg-white text-slate-900 antialiased">
+    <slot />
+  </body>
+</html>

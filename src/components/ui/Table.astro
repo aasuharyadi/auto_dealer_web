@@ -1,0 +1,76 @@
+
+---
+interface Props {
+  striped?: boolean;
+  hoverable?: boolean;
+  bordered?: boolean;
+  compact?: boolean;
+  responsive?: boolean;
+  class?: string;
+}
+
+const {
+  striped = false,
+  hoverable = true,
+  bordered = true,
+  compact = false,
+  responsive = true,
+  class: className = "",
+} = Astro.props;
+
+const tableClasses = [
+  "w-full border-collapse text-left text-sm",
+  className,
+].filter(Boolean).join(" ");
+
+const wrapperClasses = [
+  responsive ? "w-full overflow-x-auto" : "w-full",
+  bordered ? "rounded-xl border border-slate-200" : "",
+].filter(Boolean).join(" ");
+---
+
+<div class={wrapperClasses}>
+  <table
+    class={tableClasses}
+    data-striped={striped}
+    data-hoverable={hoverable}
+    data-compact={compact}
+  >
+    <slot />
+  </table>
+</div>
+
+<style>
+  table :global(thead) {
+    background-color: #f8fafc;
+  }
+
+  table :global(th) {
+    padding: 0.875rem 1rem;
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
+  }
+
+  table :global(td) {
+    padding: 0.875rem 1rem;
+    color: #475569;
+  }
+
+  table :global(tbody tr) {
+    border-top: 1px solid #e2e8f0;
+  }
+
+  table[data-compact="true"] :global(th),
+  table[data-compact="true"] :global(td) {
+    padding: 0.5rem 0.75rem;
+  }
+
+  table[data-striped="true"] :global(tbody tr:nth-child(even)) {
+    background-color: #f8fafc;
+  }
+
+  table[data-hoverable="true"] :global(tbody tr:hover) {
+    background-color: #f1f5f9;
+  }
+</style>

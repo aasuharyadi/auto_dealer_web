@@ -1,0 +1,77 @@
+
+---
+interface Props {
+  value: number;
+  max?: number;
+  variant?: "primary" | "success" | "warning" | "danger";
+  size?: "sm" | "md" | "lg";
+  label?: string;
+  showValue?: boolean;
+  class?: string;
+}
+
+const {
+  value,
+  max = 100,
+  variant = "primary",
+  size = "md",
+  label,
+  showValue = false,
+  class: className = "",
+} = Astro.props;
+
+const safeMax = Math.max(1, max);
+const safeValue = Math.min(Math.max(0, value), safeMax);
+const percentage = Math.round((safeValue / safeMax) * 100);
+
+const variants = {
+  primary: "bg-blue-600",
+  success: "bg-green-500",
+  warning: "bg-amber-500",
+  danger: "bg-red-500",
+};
+
+const sizes = {
+  sm: "h-1.5",
+  md: "h-2.5",
+  lg: "h-4",
+};
+---
+
+<div class:list={["w-full", className]}>
+  {(label || showValue) && (
+    <div class="mb-2 flex items-center justify-between gap-4">
+      {label && (
+        <span class="text-sm font-medium text-slate-700">
+          {label}
+        </span>
+      )}
+
+      {showValue && (
+        <span class="text-sm font-semibold text-slate-600">
+          {percentage}%
+        </span>
+      )}
+    </div>
+  )}
+
+  <div
+    role="progressbar"
+    aria-label={label ?? "Progress"}
+    aria-valuenow={safeValue}
+    aria-valuemin={0}
+    aria-valuemax={safeMax}
+    class:list={[
+      "w-full overflow-hidden rounded-full bg-slate-100",
+      sizes[size],
+    ]}
+  >
+    <div
+      class:list={[
+        "h-full rounded-full transition-all duration-500",
+        variants[variant],
+      ]}
+      style={`width: ${percentage}%`}
+    ></div>
+  </div>
+</div>

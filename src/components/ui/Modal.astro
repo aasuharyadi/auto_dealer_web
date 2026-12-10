@@ -1,0 +1,110 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  size?: "sm" | "md" | "lg";
+}
+
+const {
+  id,
+  title,
+  size = "md",
+} = Astro.props;
+
+const sizes = {
+  sm: "max-w-md",
+  md: "max-w-lg",
+  lg: "max-w-2xl",
+};
+---
+
+<dialog
+  id={id}
+  aria-labelledby={`${id}-title`}
+  class:list={[
+    "m-auto w-[calc(100%-2rem)] rounded-2xl border-0 p-0",
+    "bg-white text-slate-900 shadow-2xl",
+    "backdrop:bg-slate-900/50 backdrop:backdrop-blur-sm",
+    sizes[size],
+  ]}
+>
+  <div class="flex max-h-[85vh] flex-col">
+    <!-- Header -->
+    <header class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <h2 id={`${id}-title`} class="text-lg font-bold">
+        {title}
+      </h2>
+
+      <button
+        type="button"
+        data-modal-close
+        aria-label="Close modal"
+        class="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+      >
+        <span aria-hidden="true" class="text-xl leading-none">&times;</span>
+      </button>
+    </header>
+
+    <!-- Content -->
+    <section class="overflow-y-auto p-6">
+      <slot />
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 px-6 py-4">
+      <slot name="footer" />
+    </footer>
+  </div>
+</dialog>
+
+<script>
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    // Open modal
+    const openButton = target.closest("[data-modal-open]");
+
+    if (openButton) {
+      const modalId = openButton.getAttribute("data-modal-open");
+      const modal = modalId
+        ? document.getElementById(modalId)
+        : null;
+
+      if (modal instanceof HTMLDialogElement) {
+        modal.showModal();
+      }
+    }
+
+    // Close modal
+    const closeButton = target.closest("[data-modal-close]");
+
+    if (closeButton) {
+      const modal = closeButton.closest("dialog");
+
+      if (modal instanceof HTMLDialogElement) {
+        modal.close();
+      }
+    }
+  });
+
+  // Close modal when clicking the backdrop
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+
+    if (!(target instanceof HTMLDialogElement)) return;
+
+    const rect = target.getBoundingClientRect();
+
+    const clickedOutside =
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom;
+
+    if (clickedOutside) {
+      target.close();
+    }
+  });
+</script>

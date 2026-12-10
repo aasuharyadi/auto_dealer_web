@@ -1,0 +1,150 @@
+
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  maxVisible?: number;
+  baseUrl?: string;
+  showInfo?: boolean;
+  totalItems?: number;
+  pageSize?: number;
+  class?: string;
+}
+
+const {
+  currentPage,
+  totalPages,
+  maxVisible = 5,
+  baseUrl,
+  showInfo = false,
+  totalItems = 0,
+  pageSize = 10,
+  class: className = "",
+} = Astro.props;
+
+const safeTotalPages = Math.max(0, Math.floor(totalPages));
+const safeCurrentPage = safeTotalPages > 0
+  ? Math.min(Math.max(1, Math.floor(currentPage)), safeTotalPages)
+  : 0;
+
+const safePageSize = Math.max(1, Math.floor(pageSize));
+const safeTotalItems = Math.max(0, Math.floor(totalItems));
+
+const startItem = safeCurrentPage > 0
+  ? (safeCurrentPage - 1) * safePageSize + 1
+  : 0;
+
+const endItem = Math.min(
+  safeCurrentPage * safePageSize,
+  safeTotalItems
+);
+
+const half = Math.floor(maxVisible / 2);
+
+let startPage = Math.max(1, safeCurrentPage - half);
+let endPage = Math.min(
+  safeTotalPages,
+  startPage + maxVisible - 1
+);
+
+startPage = Math.max(1, endPage - maxVisible + 1);
+
+const pages = Array.from(
+  { length: Math.max(0, endPage - startPage + 1) },
+  (_, index) => startPage + index
+);
+
+function getPageUrl(page: number) {
+  if (!baseUrl) return undefined;
+
+  const separator = baseUrl.includes("?") ? "&" : "?";
+  return `${baseUrl}${separator}page=${page}`;
+}
+---
+
+{safeTotalPages > 0 && (
+  <nav
+    aria-label="Pagination"
+    class:list={["flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between", className]}
+  >
+    {showInfo && (
+      <p class="text-sm text-slate-500">
+        Showing
+        <span class="font-semibold text-slate-900"> {startItem}–{endItem} </span>
+        of
+        <span class="font-semibold text-slate-900"> {safeTotalItems} </span>
+        results
+      </p>
+    )}
+
+    <div class="flex flex-wrap items-center gap-1">
+      {safeCurrentPage > 1 ? (
+        <a
+          href={getPageUrl(safeCurrentPage - 1)}
+          aria-label="Previous page"
+          class="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="size-4" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </a>
+      ) : (
+        <span
+          aria-disabled="true"
+          class="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-300"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="size-4" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </span>
+      )}
+
+      {pages.map((page) => (
+        page === safeCurrentPage ? (
+          <span
+            aria-current="page"
+            class="inline-flex size-9 items-center justify-center rounded-lg bg-blue-600 text-sm font-semibold text-white"
+          >
+            {page}
+          </span>
+        ) : (
+          <a
+            href={getPageUrl(page)}
+            class="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 text-sm text-slate-600 transition-colors hover:bg-slate-100"
+          >
+            {page}
+          </a>
+        )
+      ))}
+
+      {safeCurrentPage < safeTotalPages ? (
+        <a
+          href={getPageUrl(safeCurrentPage + 1)}
+          aria-label="Next page"
+          class="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="size-4" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </a>
+      ) : (
+        <span
+          aria-disabled="true"
+          class="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-300"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="size-4" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </span>
+      )}
+    </div>
+  </nav>
+)}

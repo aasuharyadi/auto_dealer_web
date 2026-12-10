@@ -1,0 +1,81 @@
+
+---
+interface Option {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  name: string;
+  label?: string;
+  options: Option[];
+  value?: string;
+  required?: boolean;
+  disabled?: boolean;
+  error?: string;
+  direction?: "vertical" | "horizontal";
+  class?: string;
+}
+
+const {
+  name,
+  label,
+  options,
+  value,
+  required = false,
+  disabled = false,
+  error,
+  direction = "vertical",
+  class: className = "",
+} = Astro.props;
+
+const errorId = `${name}-error`;
+
+const groupClasses = [
+  "flex gap-3",
+  direction === "horizontal" ? "flex-row flex-wrap" : "flex-col",
+  disabled ? "opacity-60" : "",
+  className,
+].filter(Boolean).join(" ");
+---
+
+<fieldset
+  disabled={disabled}
+  aria-describedby={error ? errorId : undefined}
+  class="w-full"
+>
+  {label && (
+    <legend class="mb-3 text-sm font-medium text-slate-700">
+      {label}
+      {required && <span class="ml-1 text-red-500">*</span>}
+    </legend>
+  )}
+
+  <div class={groupClasses}>
+    {options.map((option) => (
+      <label
+        class:list={[
+          "flex items-center gap-2 text-sm text-slate-700",
+          disabled ? "cursor-not-allowed" : "cursor-pointer",
+        ]}
+      >
+        <input
+          type="radio"
+          name={name}
+          value={option.value}
+          checked={value === option.value}
+          required={required}
+          aria-invalid={error ? "true" : undefined}
+          class="size-4 border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
+        />
+        <span>{option.label}</span>
+      </label>
+    ))}
+  </div>
+
+  {error && (
+    <p id={errorId} class="mt-1.5 text-sm text-red-600">
+      {error}
+    </p>
+  )}
+</fieldset>

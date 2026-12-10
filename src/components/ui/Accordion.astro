@@ -1,0 +1,83 @@
+
+---
+interface AccordionItem {
+  title: string;
+  content: string;
+}
+
+interface Props {
+  items: AccordionItem[];
+  mode?: "single" | "multiple";
+  bordered?: boolean;
+  class?: string;
+}
+
+const {
+  items,
+  mode = "single",
+  bordered = true,
+  class: className = "",
+} = Astro.props;
+---
+
+<div
+  data-accordion
+  data-accordion-mode={mode}
+  class:list={[
+    "w-full divide-y divide-slate-200",
+    bordered ? "overflow-hidden rounded-xl border border-slate-200" : "",
+    className,
+  ]}
+>
+  {items.map((item, index) => (
+    <details
+      data-accordion-item
+      class="group"
+      open={false}
+    >
+      <summary
+        class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 [&::-webkit-details-marker]:hidden"
+      >
+        <span>{item.title}</span>
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="size-4 shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+
+      <div class="px-5 pb-4 text-sm leading-6 text-slate-600">
+        {item.content}
+      </div>
+    </details>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-accordion]").forEach((accordion) => {
+    if (accordion.dataset.accordionMode !== "single") return;
+
+    accordion.addEventListener("toggle", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLDetailsElement)) return;
+      if (!target.open) return;
+
+      accordion.querySelectorAll<HTMLDetailsElement>(
+        "[data-accordion-item]"
+      ).forEach((item) => {
+        if (item !== target) {
+          item.open = false;
+        }
+      });
+    }, true);
+  });
+</script>

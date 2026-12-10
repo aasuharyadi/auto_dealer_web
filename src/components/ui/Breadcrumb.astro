@@ -1,0 +1,73 @@
+
+---
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+  separator?: "chevron" | "slash" | "arrow";
+  class?: string;
+}
+
+const {
+  items,
+  separator = "chevron",
+  class: className = "",
+} = Astro.props;
+
+const separators = {
+  chevron: "›",
+  slash: "/",
+  arrow: "→",
+};
+---
+
+{items.length > 0 && (
+  <nav
+    aria-label="Breadcrumb"
+    class:list={["w-full", className]}
+  >
+    <ol class="flex flex-wrap items-center gap-2 text-sm">
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
+
+        return (
+          <li class="flex items-center gap-2">
+            {isLast ? (
+              <span
+                aria-current="page"
+                class="font-semibold text-slate-900"
+              >
+                {item.label}
+              </span>
+            ) : (
+              <>
+                {item.href ? (
+                  <a
+                    href={item.href}
+                    class="text-slate-500 transition-colors hover:text-blue-600"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <span class="text-slate-500">
+                    {item.label}
+                  </span>
+                )}
+
+                <span
+                  aria-hidden="true"
+                  class="select-none text-slate-400"
+                >
+                  {separators[separator]}
+                </span>
+              </>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </nav>
+)}

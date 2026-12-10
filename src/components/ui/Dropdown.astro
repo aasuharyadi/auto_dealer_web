@@ -1,0 +1,131 @@
+---
+interface Props {
+  id: string;
+  align?: "left" | "right";
+  width?: "sm" | "md" | "lg";
+}
+
+const {
+  id,
+  align = "left",
+  width = "md",
+} = Astro.props;
+
+const alignmentClasses = {
+  left: "left-0",
+  right: "right-0",
+};
+
+const widthClasses = {
+  sm: "w-40",
+  md: "w-52",
+  lg: "w-64",
+};
+---
+
+<div
+  class="relative inline-block"
+  data-dropdown
+  data-dropdown-id={id}
+>
+  <!-- Trigger -->
+  <button
+    type="button"
+    data-dropdown-trigger
+    aria-expanded="false"
+    aria-controls={`${id}-menu`}
+    aria-haspopup="true"
+    class="inline-flex items-center gap-2"
+  >
+    <slot name="trigger" />
+  </button>
+
+  <!-- Menu -->
+  <div
+    id={`${id}-menu`}
+    data-dropdown-menu
+    hidden
+    class:list={[
+      "absolute z-50 mt-2 rounded-xl border border-slate-200",
+      "bg-white p-1.5 shadow-lg",
+      alignmentClasses[align],
+      widthClasses[width],
+    ]}
+  >
+    <slot />
+  </div>
+</div>
+
+<script>
+  // Toggle dropdown
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const trigger = target.closest("[data-dropdown-trigger]");
+
+    if (trigger) {
+      const dropdown = trigger.closest("[data-dropdown]");
+
+      if (!dropdown) return;
+
+      const menu = dropdown.querySelector("[data-dropdown-menu]");
+
+      if (!(menu instanceof HTMLElement)) return;
+
+      const isOpen = !menu.hidden;
+
+      // Close all other dropdowns first
+      document.querySelectorAll("[data-dropdown-menu]").forEach((item) => {
+        if (item instanceof HTMLElement) {
+          item.hidden = true;
+        }
+      });
+
+      document.querySelectorAll("[data-dropdown-trigger]").forEach((item) => {
+        item.setAttribute("aria-expanded", "false");
+      });
+
+      // Toggle the selected dropdown
+      if (!isOpen) {
+        menu.hidden = false;
+        trigger.setAttribute("aria-expanded", "true");
+      }
+
+      return;
+    }
+
+    // Close when clicking outside
+    if (!target.closest("[data-dropdown]")) {
+      closeAllDropdowns();
+      return;
+    }
+
+    // Close after selecting a menu item
+    const menuItem = target.closest("[data-dropdown-menu] a, [data-dropdown-menu] button");
+
+    if (menuItem) {
+      closeAllDropdowns();
+    }
+  });
+
+  // Close with Escape
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeAllDropdowns();
+    }
+  });
+
+  function closeAllDropdowns() {
+    document.querySelectorAll("[data-dropdown-menu]").forEach((item) => {
+      if (item instanceof HTMLElement) {
+        item.hidden = true;
+      }
+    });
+
+    document.querySelectorAll("[data-dropdown-trigger]").forEach((item) => {
+      item.setAttribute("aria-expanded", "false");
+    });
+  }
+</script>

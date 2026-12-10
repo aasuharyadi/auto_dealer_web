@@ -1,0 +1,137 @@
+
+---
+interface Props {
+  variant?: "success" | "warning" | "danger" | "info";
+  title?: string;
+  dismissible?: boolean;
+  class?: string;
+}
+
+const {
+  variant = "info",
+  title,
+  dismissible = false,
+  class: className = "",
+} = Astro.props;
+
+const variants = {
+  success: {
+    container: "border-green-200 bg-green-50 text-green-800",
+    icon: "text-green-600",
+  },
+  warning: {
+    container: "border-amber-200 bg-amber-50 text-amber-800",
+    icon: "text-amber-600",
+  },
+  danger: {
+    container: "border-red-200 bg-red-50 text-red-800",
+    icon: "text-red-600",
+  },
+  info: {
+    container: "border-blue-200 bg-blue-50 text-blue-800",
+    icon: "text-blue-600",
+  },
+};
+
+const styles = variants[variant];
+---
+
+<div
+  data-alert
+  role={variant === "danger" ? "alert" : "status"}
+  class:list={[
+    "flex items-start gap-3 rounded-xl border p-4",
+    styles.container,
+    className,
+  ]}
+>
+  <!-- Icon -->
+  <div class:list={["mt-0.5 shrink-0", styles.icon]}>
+    {variant === "success" && (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="size-5" aria-hidden="true">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <path d="m9 11 3 3L22 4" />
+      </svg>
+    )}
+
+    {variant === "warning" && (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="size-5" aria-hidden="true">
+        <path d="m10.29 3.86-8.47 14.66A2 2 0 0 0 3.55 21h16.9a2 2 0 0 0 1.73-2.48L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+        <path d="M12 9v4" />
+        <path d="M12 17h.01" />
+      </svg>
+    )}
+
+    {variant === "danger" && (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="size-5" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m15 9-6 6" />
+        <path d="m9 9 6 6" />
+      </svg>
+    )}
+
+    {variant === "info" && (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="size-5" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4" />
+        <path d="M12 8h.01" />
+      </svg>
+    )}
+  </div>
+
+  <!-- Content -->
+  <div class="min-w-0 flex-1">
+    {title && (
+      <h3 class="text-sm font-semibold">
+        {title}
+      </h3>
+    )}
+
+    <div class:list={["text-sm leading-6", title ? "mt-1" : ""]}>
+      <slot />
+    </div>
+  </div>
+
+  <!-- Close Button -->
+  {dismissible && (
+    <button
+      type="button"
+      data-alert-close
+      aria-label="Dismiss alert"
+      class="shrink-0 rounded-md p-1 opacity-70 transition-opacity hover:bg-black/5 hover:opacity-100"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="size-4" aria-hidden="true">
+        <path d="m18 6-12 12" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+  )}
+</div>
+
+<script>
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const closeButton = target.closest("[data-alert-close]");
+
+    if (!closeButton) return;
+
+    const alert = closeButton.closest("[data-alert]");
+
+    if (alert) {
+      alert.remove();
+    }
+  });
+</script>

@@ -1,0 +1,106 @@
+
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  buttonText?: string;
+  buttonHref?: string;
+  image?: string;
+  imageAlt?: string;
+  variant?: "primary" | "dark" | "light";
+  class?: string;
+}
+
+const {
+  eyebrow = "Special Offer",
+  title,
+  description,
+  buttonText,
+  buttonHref,
+  image,
+  imageAlt = "",
+  variant = "primary",
+  class: className = "",
+} = Astro.props;
+
+const variantClasses = {
+  primary: "bg-red-600 text-white",
+  dark: "bg-slate-900 text-white",
+  light: "bg-slate-100 text-slate-900",
+};
+
+const descriptionClasses = {
+  primary: "text-red-100",
+  dark: "text-slate-300",
+  light: "text-slate-600",
+};
+
+const buttonClasses = {
+  primary: "bg-white text-red-600 hover:bg-red-50",
+  dark: "bg-white text-slate-900 hover:bg-slate-100",
+  light: "bg-slate-900 text-white hover:bg-slate-800",
+};
+---
+
+<section
+  class:list={[
+    "overflow-hidden rounded-2xl",
+    variantClasses[variant],
+    className,
+  ]}
+>
+  <div class="grid items-center lg:grid-cols-2">
+
+    <!-- Banner Content -->
+    <div class="px-6 py-10 sm:px-10 sm:py-14 lg:px-12">
+
+      {eyebrow && (
+        <span class="inline-flex text-xs font-bold uppercase tracking-[0.15em] opacity-80">
+          {eyebrow}
+        </span>
+      )}
+
+      <h2 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+        {title}
+      </h2>
+
+      {description && (
+        <p class:list={[
+          "mt-4 max-w-xl text-sm leading-7 sm:text-base",
+          descriptionClasses[variant],
+        ]}>
+          {description}
+        </p>
+      )}
+
+      {buttonText && buttonHref && (
+        <a
+          href={buttonHref}
+          class:list={[
+            "mt-7 inline-flex items-center justify-center rounded-lg px-6 py-3.5 text-sm font-bold transition-colors",
+            buttonClasses[variant],
+          ]}
+        >
+          {buttonText}
+          <span class="ml-2" aria-hidden="true">→</span>
+        </a>
+      )}
+
+    </div>
+
+    <!-- Banner Image -->
+    {image && (
+      <div class="relative h-full min-h-64 bg-black/10">
+        <img
+          src={image}
+          alt={imageAlt || title}
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 h-full w-full object-cover"
+        />
+      </div>
+    )}
+
+  </div>
+</section>

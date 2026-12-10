@@ -1,16 +1,127 @@
+
 ---
+import PublicLayout from "../layouts/PublicLayout.astro";
+
+import { businessConfig } from "../lib/business-config";
+
+import SiteHeader from "../components/public/SiteHeader.astro";
+import HeroSection from "../components/public/HeroSection.astro";
+import ProductGrid from "../components/public/ProductGrid.astro";
+import PromotionBanner from "../components/public/PromotionBanner.astro";
+import CategorySection from "../components/public/CategorySection.astro";
+import ContactSection from "../components/public/ContactSection.astro";
+import PublicFooter from "../components/public/PublicFooter.astro";
+import AboutSection from "../components/public/AboutSection.astro";
+import { aboutData } from "../lib/about-data";
+import VisionMission from "../components/public/VisionMission.astro";
+import CompanyValues from "../components/public/CompanyValues.astro";
+import BusinessAdvantages from "../components/public/BusinessAdvantages.astro";
+
+import {
+  featuredMotorcycles,
+  motorcycleCategories,
+} from "../lib/homepage-data";
+
+
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<PublicLayout
+  title="Beranda | Honda Dealer Jakarta"
+  description="Temukan pilihan motor Honda, informasi produk, promo, dan layanan dealer untuk kebutuhan berkendara Anda."
+>
+  <!-- 1. Site Header -->
+  <SiteHeader
+    dealerName={businessConfig.name}
+    logoText={businessConfig.shortName}
+  />
+
+  <main>
+    <!-- 2. Hero Section -->
+    <HeroSection
+      eyebrow="Selamat Datang di Honda Dealer"
+      title="Temukan Motor Honda untuk Setiap Perjalanan."
+      description="Jelajahi pilihan sepeda motor Honda dan temukan kendaraan yang sesuai dengan kebutuhan serta gaya berkendara Anda."
+      primaryText="Lihat Koleksi Motor"
+      primaryHref="/motor"
+      secondaryText="Hubungi Kami"
+      secondaryHref="/kontak"
+      imageUrl="https://placehold.co/900x650/f1f5f9/64748b?text=Honda+Motorcycle"
+      imageAlt="Ilustrasi pilihan sepeda motor Honda"
+    />
+
+    <!-- 3. About Section -->
+    <AboutSection
+      eyebrow={aboutData.eyebrow}
+      title={aboutData.title}
+      description={aboutData.description}
+      image={aboutData.image}
+      imageAlt={aboutData.imageAlt}
+      historyTitle={aboutData.history.title}
+      historyParagraphs={aboutData.history.paragraphs}
+    />
+
+    <!-- 4. Visi & Misi -->
+    <VisionMission
+      visionTitle={aboutData.vision.title}
+      visionDescription={aboutData.vision.description}
+      missionTitle={aboutData.mission.title}
+      missionItems={aboutData.mission.items}
+    />
+
+    <!-- 5. Company Values -->
+    <CompanyValues
+      items={aboutData.values}
+    />
+
+    <!-- 6. Business Advantages -->
+    <BusinessAdvantages
+      items={aboutData.advantages}
+    />
+
+    <!-- 7. Motorcycle Categories -->
+    <CategorySection
+      title="Jelajahi Kategori Motor"
+      description="Temukan kategori sepeda motor yang sesuai dengan kebutuhan perjalanan Anda."
+      categories={motorcycleCategories}
+      columns={3}
+    />
+
+    <!-- 8. Featured Motorcycles -->
+    <ProductGrid
+      title="Motor Pilihan Kami"
+      description="Kenali beberapa pilihan motor unggulan yang tersedia di dealer kami."
+      items={featuredMotorcycles}
+      columns={3}
+    />
+
+    <!-- 9. Promotion -->
+    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <PromotionBanner
+        eyebrow="Informasi Dealer"
+        title="Temukan Penawaran Terbaik untuk Motor Impian Anda."
+        description="Hubungi tim kami untuk mendapatkan informasi mengenai produk, ketersediaan, dan penawaran terbaru."
+        buttonText="Konsultasi Sekarang"
+        buttonHref="/kontak"
+        image="https://placehold.co/900x600/dc2626/ffffff?text=Honda+Dealer"
+        variant="primary"
+      />
+    </section>
+
+    <!-- 10. Contact Section -->
+    <ContactSection
+      title="Kunjungi Dealer Kami"
+      description="Tim kami siap membantu menjawab pertanyaan dan memberikan informasi mengenai pilihan motor Honda."
+      businessName={businessConfig.name}
+      address={businessConfig.address.fullAddress}
+      phone={businessConfig.contact.phone}
+      email={businessConfig.contact.email}
+      openingHours={businessConfig.operatingHours.display}
+      whatsappNumber={businessConfig.contact.whatsapp}
+      whatsappText="Chat via WhatsApp"
+      mapEmbedUrl={businessConfig.mapEmbedUrl}
+    />
+  </main>
+
+  <!-- 11. Public Footer -->
+  <PublicFooter/>
+</PublicLayout>

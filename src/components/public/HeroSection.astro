@@ -1,0 +1,79 @@
+
+---
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  primaryText?: string;
+  primaryHref?: string;
+  secondaryText?: string;
+  secondaryHref?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+}
+
+const {
+  eyebrow = "Temukan Motor Impian Anda",
+  title = "Pilihan Motor Terbaik untuk Setiap Perjalanan.",
+  description = "Jelajahi koleksi sepeda motor Honda dengan pilihan model, desain, dan teknologi yang sesuai dengan kebutuhan Anda.",
+  primaryText = "Lihat Koleksi Motor",
+  primaryHref = "/motor",
+  secondaryText = "Hubungi Kami",
+  secondaryHref = "/kontak",
+  imageUrl = "https://placehold.co/900x650/f1f5f9/64748b?text=Motorcycle+Showcase",
+  imageAlt = "Tampilan motor Honda",
+} = Astro.props;
+---
+
+<section class="overflow-hidden bg-slate-50">
+  <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 md:py-20 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-24">
+
+    <!-- Hero Content -->
+    <div class="max-w-2xl">
+      <span class="inline-flex rounded-full bg-red-100 px-4 py-2 text-xs font-bold uppercase tracking-wider text-red-700">
+        {eyebrow}
+      </span>
+
+      <h1 class="mt-6 text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+        {title}
+      </h1>
+
+      <p class="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+        {description}
+      </p>
+
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a
+          href={primaryHref}
+          class="inline-flex items-center justify-center rounded-lg bg-red-600 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-red-700"
+        >
+          {primaryText}
+          <span class="ml-2" aria-hidden="true">→</span>
+        </a>
+
+        <a
+          href={secondaryHref}
+          class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-100"
+        >
+          {secondaryText}
+        </a>
+      </div>
+    </div>
+
+    <!-- Hero Image -->
+    <div class="relative">
+      <div class="absolute -right-6 -top-6 h-40 w-40 rounded-full bg-red-100 blur-3xl" aria-hidden="true"></div>
+
+      <div class="relative overflow-hidden rounded-2xl bg-slate-200 shadow-xl">
+        <img
+          src={imageUrl}
+          alt={imageAlt}
+          class="aspect-[4/3] w-full object-cover"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+    </div>
+
+  </div>
+</section>

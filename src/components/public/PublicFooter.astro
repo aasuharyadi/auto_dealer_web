@@ -1,0 +1,175 @@
+
+---
+import { businessConfig } from "../../lib/business-config";
+import {
+  publicNavigation,
+  footerQuickLinks,
+} from "../../lib/navigation-config";
+
+interface FooterLink {
+  label: string;
+  href: string;
+}
+
+interface SocialLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  businessName?: string;
+  description?: string;
+  copyright?: string;
+  address?: string;
+  email?: string;
+  phone?: string;
+  navigation?: readonly FooterLink[];
+  quickLinks?: readonly FooterLink[];
+  socialLinks?: readonly SocialLink[];
+  class?: string;
+}
+
+const {
+  businessName = businessConfig.name,
+  description = businessConfig.tagline,
+  copyright,
+  address = businessConfig.address.fullAddress,
+  email = businessConfig.contact.email,
+  phone = businessConfig.contact.phone,
+  navigation = publicNavigation,
+  quickLinks = footerQuickLinks,
+  socialLinks = [
+    {
+      label: "Instagram",
+      href: businessConfig.socialLinks.instagram,
+    },
+    {
+      label: "Facebook",
+      href: businessConfig.socialLinks.facebook,
+    },
+    {
+      label: "YouTube",
+      href: businessConfig.socialLinks.youtube,
+    },
+  ],
+  class: className = "",
+} = Astro.props;
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class:list={["bg-slate-950 text-white", className]}>
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+
+      <!-- Business Information -->
+      <div>
+        <a href="/" class="inline-flex text-xl font-extrabold tracking-tight">
+          {businessName}
+        </a>
+
+        <p class="mt-4 max-w-xs text-sm leading-7 text-slate-400">
+          {description}
+        </p>
+      </div>
+
+      <!-- Navigation -->
+      {navigation.length > 0 && (
+        <div>
+          <h3 class="text-sm font-bold">Navigation</h3>
+
+          <ul class="mt-5 space-y-3">
+            {navigation.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-sm text-slate-400 transition-colors hover:text-white"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <!-- Quick Links -->
+      {quickLinks.length > 0 && (
+        <div>
+          <h3 class="text-sm font-bold">Quick Links</h3>
+
+          <ul class="mt-5 space-y-3">
+            {quickLinks.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-sm text-slate-400 transition-colors hover:text-white"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <!-- Contact Information -->
+      <div>
+        <h3 class="text-sm font-bold">Contact Information</h3>
+
+        <ul class="mt-5 space-y-3 text-sm text-slate-400">
+          {address && (
+            <li class="leading-6">{address}</li>
+          )}
+
+          {email && (
+            <li>
+              <a href={`mailto:${email}`} class="hover:text-white">
+                {email}
+              </a>
+            </li>
+          )}
+
+          {phone && (
+            <li>
+              <a href={`tel:${phone}`} class="hover:text-white">
+                {phone}
+              </a>
+            </li>
+          )}
+        </ul>
+
+        {socialLinks.length > 0 && (
+          <div class="mt-6">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Follow Us
+            </h4>
+
+            <div class="mt-3 flex flex-wrap gap-4">
+              {socialLinks.map((social) => (
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sm text-slate-400 transition-colors hover:text-white"
+                >
+                  {social.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+    </div>
+
+    <!-- Copyright -->
+    <div class="mt-12 border-t border-slate-800 pt-6">
+      <p class="text-center text-xs leading-6 text-slate-500">
+        {copyright || `© ${currentYear} ${businessName}. All rights reserved.`}
+      </p>
+    </div>
+
+  </div>
+</footer>

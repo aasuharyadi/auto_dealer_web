@@ -1,0 +1,53 @@
+
+---
+import { buildSEO } from "../../lib/seo";
+import type { SEOProps } from "../../types/seo";
+
+interface Props extends SEOProps {}
+
+const options = buildSEO(Astro.props);
+
+const {
+  title,
+  description,
+  canonicalURL,
+  ogImage,
+  ogType,
+  noindex,
+  nofollow,
+} = options;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+
+{(noindex || nofollow) && (
+  <meta
+    name="robots"
+    content={`${noindex ? "noindex" : "index"}, ${nofollow ? "nofollow" : "follow"}`}
+  />
+)}
+
+{canonicalURL && (
+  <link rel="canonical" href={canonicalURL} />
+)}
+
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+
+{canonicalURL && (
+  <meta property="og:url" content={canonicalURL} />
+)}
+
+{ogImage && (
+  <meta property="og:image" content={ogImage} />
+)}
+
+<meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+
+{ogImage && (
+  <meta name="twitter:image" content={ogImage} />
+)}

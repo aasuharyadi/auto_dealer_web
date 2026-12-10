@@ -1,0 +1,54 @@
+
+---
+interface Props {
+  padding?: "sm" | "md" | "lg";
+  bordered?: boolean;
+  hoverable?: boolean;
+  href?: string;
+  class?: string;
+}
+
+const {
+  padding = "md",
+  bordered = true,
+  hoverable = false,
+  href,
+  class: className = "",
+} = Astro.props;
+
+const baseClasses = "rounded-xl bg-white";
+
+const paddingClasses = {
+  sm: "p-4",
+  md: "p-6",
+  lg: "p-8",
+};
+
+const classes = [
+  baseClasses,
+  paddingClasses[padding],
+  bordered ? "border border-slate-200" : "",
+  hoverable
+    ? "transition-shadow hover:shadow-lg"
+    : "",
+  className,
+].filter(Boolean).join(" ");
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      class:list={[
+        classes,
+        "block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
+      ]}
+    >
+      <slot />
+    </a>
+  ) : (
+    <article class={classes}>
+      <slot />
+    </article>
+  )
+}

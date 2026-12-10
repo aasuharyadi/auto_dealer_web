@@ -1,0 +1,95 @@
+
+---
+interface Props {
+  name: string;
+  category?: string;
+  description?: string;
+  price?: string;
+  image?: string;
+  imageAlt?: string;
+  href?: string;
+  badge?: string;
+  buttonText?: string;
+}
+
+const {
+  name,
+  category,
+  description,
+  price,
+  image,
+  imageAlt,
+  href,
+  badge,
+  buttonText = "Lihat Detail",
+} = Astro.props;
+---
+
+<article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-lg">
+
+  <!-- Product Image -->
+  <div class="relative overflow-hidden bg-slate-100">
+    {image ? (
+      <img
+        src={image}
+        alt={imageAlt || name}
+        loading="lazy"
+        decoding="async"
+        class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    ) : (
+      <div class="flex aspect-[4/3] w-full items-center justify-center text-sm font-medium text-slate-400">
+        Product Image
+      </div>
+    )}
+
+    {badge && (
+      <span class="absolute left-4 top-4 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white">
+        {badge}
+      </span>
+    )}
+  </div>
+
+  <!-- Product Information -->
+  <div class="p-5">
+
+    {category && (
+      <p class="text-xs font-semibold uppercase tracking-wider text-red-600">
+        {category}
+      </p>
+    )}
+
+    <h3 class="mt-2 text-lg font-bold text-slate-900">
+      {href ? (
+        <a href={href} class="transition-colors hover:text-red-600">
+          {name}
+        </a>
+      ) : (
+        name
+      )}
+    </h3>
+
+    {description && (
+      <p class="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
+        {description}
+      </p>
+    )}
+
+    {price && (
+      <p class="mt-4 text-lg font-extrabold text-slate-900">
+        {price}
+      </p>
+    )}
+
+    {href && (
+      <a
+        href={href}
+        class="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-red-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-700"
+      >
+        {buttonText}
+        <span class="ml-2" aria-hidden="true">→</span>
+      </a>
+    )}
+
+  </div>
+</article>

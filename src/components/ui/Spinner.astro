@@ -1,0 +1,74 @@
+
+---
+interface Props {
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  color?: "primary" | "white" | "current";
+  label?: string;
+  class?: string;
+}
+
+const {
+  size = "md",
+  color = "primary",
+  label,
+  class: className = "",
+} = Astro.props;
+
+const sizes = {
+  xs: "size-3",
+  sm: "size-4",
+  md: "size-6",
+  lg: "size-8",
+  xl: "size-12",
+};
+
+const colors = {
+  primary: "text-blue-600",
+  white: "text-white",
+  current: "text-current",
+};
+---
+
+<span
+  role="status"
+  class:list={[
+    "inline-flex items-center gap-2",
+    colors[color],
+    className,
+  ]}
+>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    class:list={[
+      "shrink-0 animate-spin",
+      sizes[size],
+    ]}
+    aria-hidden="true"
+  >
+    <circle
+      cx="12"
+      cy="12"
+      r="10"
+      stroke="currentColor"
+      stroke-width="4"
+      class="opacity-25"
+    />
+    <path
+      fill="currentColor"
+      class="opacity-75"
+      d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"
+      transform="translate(0 0)"
+    />
+  </svg>
+
+  {label && (
+    <span class="text-sm font-medium">
+      {label}
+    </span>
+  )}
+
+  {!label && (
+    <span class="sr-only">Loading...</span>
+  )}
+</span>

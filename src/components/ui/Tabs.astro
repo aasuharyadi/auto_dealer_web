@@ -1,0 +1,119 @@
+
+---
+interface Props {
+  id: string;
+  label?: string;
+}
+
+const {
+  id,
+  label = "Content tabs",
+} = Astro.props;
+---
+
+<div id={id} data-tabs class="w-full">
+  <div
+    role="tablist"
+    aria-label={label}
+    class="flex flex-wrap gap-2 border-b border-slate-200"
+  >
+    <slot name="triggers" />
+  </div>
+
+  <div class="pt-5">
+    <slot />
+  </div>
+</div>
+
+<script>
+  function activateTab(
+    root: HTMLElement,
+    selectedTrigger: HTMLButtonElement
+  ) {
+    const triggers = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-tab-trigger]")
+    );
+
+    const panels = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-tab-panel]")
+    );
+
+    const selectedValue = selectedTrigger.dataset.tabTrigger;
+
+    triggers.forEach((trigger) => {
+      const isActive = trigger === selectedTrigger;
+
+      trigger.setAttribute("aria-selected", String(isActive));
+      trigger.tabIndex = isActive ? 0 : -1;
+
+      trigger.classList.toggle("border-blue-600", isActive);
+      trigger.classList.toggle("text-blue-600", isActive);
+      trigger.classList.toggle("border-transparent", !isActive);
+      trigger.classList.toggle("text-slate-500", !isActive);
+    });
+
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.tabPanel !== selectedValue;
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => {
+    const triggers = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-tab-trigger]")
+    );
+
+    const panels = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-tab-panel]")
+    );
+
+    if (!triggers.length || !panels.length) return;
+
+    const initialTrigger =
+      triggers.find((trigger) => trigger.hasAttribute("data-active")) ??
+      triggers[0];
+
+    activateTab(root, initialTrigger);
+
+    root.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof Element)) return;
+
+      const trigger = target.closest<HTMLButtonElement>("[data-tab-trigger]");
+
+      if (!trigger || !root.contains(trigger)) return;
+
+      activateTab(root, trigger);
+    });
+
+    root.addEventListener("keydown", (event) => {
+      const target = event.target;
+
+      if (!(target instanceof HTMLButtonElement)) return;
+      if (!target.matches("[data-tab-trigger]")) return;
+
+      const currentIndex = triggers.indexOf(target);
+      if (currentIndex === -1) return;
+
+      let nextIndex = currentIndex;
+
+      if (event.key === "ArrowRight") {
+        nextIndex = (currentIndex + 1) % triggers.length;
+      } else if (event.key === "ArrowLeft") {
+        nextIndex = (currentIndex - 1 + triggers.length) % triggers.length;
+      } else if (event.key === "Home") {
+        nextIndex = 0;
+      } else if (event.key === "End") {
+        nextIndex = triggers.length - 1;
+      } else {
+        return;
+      }
+
+      event.preventDefault();
+
+      const nextTrigger = triggers[nextIndex];
+      activateTab(root, nextTrigger);
+      nextTrigger.focus();
+    });
+  });
+</script>

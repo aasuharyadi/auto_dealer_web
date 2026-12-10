@@ -1,0 +1,72 @@
+
+---
+import PublicLayout from "../../layouts/PublicLayout.astro";
+
+import SiteHeader from "../../components/public/SiteHeader.astro";
+import AboutSection from "../../components/public/AboutSection.astro";
+import VisionMission from "../../components/public/VisionMission.astro";
+import CompanyValues from "../../components/public/CompanyValues.astro";
+import BusinessAdvantages from "../../components/public/BusinessAdvantages.astro";
+import ContactSection from "../../components/public/ContactSection.astro";
+import PublicFooter from "../../components/public/PublicFooter.astro";
+import { businessConfig } from "../../lib/business-config";
+
+import { aboutData } from "../../lib/about-data";
+---
+
+<PublicLayout
+  title="Tentang Kami | Honda Dealer Jakarta"
+  description="Kenali Honda Dealer Jakarta, visi, misi, nilai perusahaan, dan komitmen kami dalam memberikan pelayanan terbaik."
+>
+  <SiteHeader
+    dealerName={businessConfig.name}
+    logoText={businessConfig.shortName}
+  />
+
+  <main>
+    <!-- 1. About Section -->
+    <AboutSection
+      eyebrow={aboutData.eyebrow}
+      title={aboutData.title}
+      description={aboutData.description}
+      image={aboutData.image}
+      imageAlt={aboutData.imageAlt}
+      historyTitle={aboutData.history.title}
+      historyParagraphs={aboutData.history.paragraphs}
+    />
+
+    <!-- 2. Vision & Mission -->
+    <VisionMission
+      visionTitle={aboutData.vision.title}
+      visionDescription={aboutData.vision.description}
+      missionTitle={aboutData.mission.title}
+      missionItems={aboutData.mission.items}
+    />
+
+    <!-- 3. Company Values -->
+    <CompanyValues
+      items={aboutData.values}
+    />
+
+    <!-- 4. Business Advantages -->
+    <BusinessAdvantages
+      items={aboutData.advantages}
+    />
+
+    <!-- 5. Contact -->
+    <ContactSection
+      title="Mari Terhubung dengan Kami"
+      description="Hubungi tim kami untuk mendapatkan informasi lebih lanjut mengenai produk dan layanan dealer."
+      businessName={businessConfig.name}
+      address={businessConfig.address.fullAddress}
+      phone={businessConfig.contact.phone}
+      email={businessConfig.contact.email}
+      openingHours={businessConfig.operatingHours.display}
+      whatsappNumber={businessConfig.contact.whatsapp}
+      whatsappText="Hubungi Kami"
+      mapEmbedUrl={businessConfig.mapEmbedUrl}
+    />
+  </main>
+
+  <PublicFooter/>
+</PublicLayout>
