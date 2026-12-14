@@ -7,3 +7,5 @@ export function createDb(binding: D1Database) {
     schema,
   });
 }
+
+export type AppDatabase = ReturnType<typeof createDb>;
