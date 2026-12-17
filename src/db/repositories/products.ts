@@ -238,6 +238,42 @@ export async function getProductById(
   return result[0] ?? null;
 }
 
+
+/**
+ * Get a product detail by ID for admin management,
+ * including all assigned categories.
+ */
+export async function getAdminProductDetailById(
+  db: AppDatabase,
+  id: string,
+) {
+  const product = await getProductById(db, id);
+
+  if (!product) {
+    return null;
+  }
+
+  const categoryList = await db
+    .select({
+      id: categories.id,
+      name: categories.name,
+      slug: categories.slug,
+      isActive: categories.isActive,
+    })
+    .from(productCategories)
+    .innerJoin(
+      categories,
+      eq(productCategories.categoryId, categories.id),
+    )
+    .where(eq(productCategories.productId, id));
+
+  return {
+    ...product,
+    categories: categoryList,
+  };
+}
+
+
 /**
  * Get a product by slug, regardless of status.
  */
@@ -268,4 +304,119 @@ export async function getProductBySku(
     .limit(1);
 
   return result[0] ?? null;
+}
+
+
+/**
+ * Get all products for admin management,
+ * including their assigned categories.
+ */
+export async function getAdminProducts(db: AppDatabase) {
+  const productList = await db
+    .select()
+    .from(products)
+    .orderBy(desc(products.updatedAt), asc(products.sortOrder));
+
+  if (productList.length === 0) {
+    return [];
+  }
+
+  const productIds = productList.map((product) => product.id);
+
+  const categoryList = await db
+    .select({
+      productId: productCategories.productId,
+      id: categories.id,
+      name: categories.name,
+      slug: categories.slug,
+    })
+    .from(productCategories)
+    .innerJoin(
+      categories,
+      eq(productCategories.categoryId, categories.id),
+    )
+    .where(inArray(productCategories.productId, productIds));
+
+  return productList.map((product) => ({
+    ...product,
+    categories: categoryList
+      .filter((category) => category.productId === product.id)
+      .map(({ id, name, slug }) => ({ id, name, slug })),
+  }));
+}
+
+
+/**
+ * Get valid active category IDs.
+ */
+export async function getActiveCategoryIds(
+  db: AppDatabase,
+  categoryIds: string[],
+) {
+  if (categoryIds.length === 0) {
+    return [];
+  }
+
+  return db
+    .select({
+      id: categories.id,
+    })
+    .from(categories)
+    .where(
+      and(
+        inArray(categories.id, categoryIds),
+        eq(categories.isActive, true),
+      ),
+    );
+}
+
+/**
+ * Assign categories to a product.
+ */
+export async function createProductCategoryRecords(
+  db: AppDatabase,
+  productId: string,
+  categoryIds: string[],
+) {
+  if (categoryIds.length === 0) {
+    return [];
+  }
+
+  return db
+    .insert(productCategories)
+    .values(
+      categoryIds.map((categoryId) => ({
+        productId,
+        categoryId,
+      })),
+    )
+    .returning();
+}
+
+
+/**
+ * Delete all category assignments for a product.
+ */
+export async function deleteProductCategoryRecords(
+  db: AppDatabase,
+  productId: string,
+) {
+  return db
+    .delete(productCategories)
+    .where(eq(productCategories.productId, productId))
+    .returning();
+}
+
+
+/**
+ * Delete a product record.
+ */
+export async function deleteProductRecord(
+  db: AppDatabase,
+  id: string,
+) {
+  return db
+    .delete(products)
+    .where(eq(products.id, id))
+    .returning();
 }

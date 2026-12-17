@@ -2,12 +2,26 @@
 import type { AppDatabase } from "../db/client";
 
 import {
+  createProductCategoryRecords,
+  deleteProductCategoryRecords,
   createProductRecord,
+  deleteProductRecord,
+  getActiveCategoryIds,
+  getAdminProducts,
   getProductById,
   getProductBySku,
   getProductBySlugAnyStatus,
   updateProductRecord,
+  getAdminProductDetailById,
 } from "../db/repositories/products";
+
+
+/**
+ * Get all products for admin management.
+ */
+export async function getProductsForAdmin(db: AppDatabase) {
+  return getAdminProducts(db);
+}
 
 export interface CreateProductInput {
   name: string;
@@ -20,6 +34,7 @@ export interface CreateProductInput {
   currency?: string;
   isFeatured?: boolean;
   sortOrder?: number;
+  categoryIds?: string[];
 }
 
 export interface UpdateProductInput {
@@ -33,6 +48,7 @@ export interface UpdateProductInput {
   currency?: string;
   isFeatured?: boolean;
   sortOrder?: number;
+  categoryIds?: string[];
 }
 
 function normalizeText(value: string) {
@@ -134,8 +150,9 @@ async function ensureUniqueSku(
   }
 }
 
+
 /**
- * Create a new product.
+ * Create a new product with category assignments.
  * New products are always created as drafts.
  */
 export async function createProduct(
@@ -147,6 +164,12 @@ export async function createProduct(
   const name = normalizeText(input.name);
   const sku = input.sku?.trim() || null;
 
+  const categoryIds = [
+    ...new Set(
+      (input.categoryIds ?? []).filter((id) => id.trim() !== ""),
+    ),
+  ];
+
   const slug = await generateUniqueSlug(
     db,
     input.slug?.trim() || name,
@@ -154,7 +177,18 @@ export async function createProduct(
 
   await ensureUniqueSku(db, sku);
 
-  return createProductRecord(db, {
+  // Validate selected categories.
+  const validCategories = await getActiveCategoryIds(
+    db,
+    categoryIds,
+  );
+
+  if (validCategories.length !== categoryIds.length) {
+    throw new Error("One or more selected categories are invalid.");
+  }
+
+  // Create product record.
+  const product = await createProductRecord(db, {
     name,
     slug,
     sku,
@@ -168,10 +202,35 @@ export async function createProduct(
     sortOrder: input.sortOrder ?? 0,
     publishedAt: null,
   });
+
+  if (!product) {
+    throw new Error("Unable to create product.");
+  }
+
+  // Assign selected categories.
+  try {
+    await createProductCategoryRecords(
+      db,
+      product.id,
+      categoryIds,
+    );
+  } catch (error) {
+    // Cleanup product if category assignment fails.
+    try {
+      await deleteProductRecord(db, product.id);
+    } catch (cleanupError) {
+      console.error("Product cleanup error:", cleanupError);
+    }
+
+    throw error;
+  }
+
+  return product;
 }
 
+
 /**
- * Update an existing product.
+ * Update an existing product and its category assignments.
  */
 export async function updateProduct(
   db: AppDatabase,
@@ -186,7 +245,14 @@ export async function updateProduct(
     throw new Error("Product not found.");
   }
 
-  const data: UpdateProductInput = { ...input };
+  const {
+    categoryIds: requestedCategoryIds,
+    ...productInput
+  } = input;
+
+  const data: Omit<UpdateProductInput, "categoryIds"> = {
+    ...productInput,
+  };
 
   if (input.name !== undefined) {
     data.name = normalizeText(input.name);
@@ -217,8 +283,102 @@ export async function updateProduct(
     data.currency = input.currency.trim().toUpperCase();
   }
 
-  return updateProductRecord(db, id, data);
+  let previousCategoryIds: string[] = [];
+  let newCategoryIds: string[] | undefined;
+
+  if (requestedCategoryIds !== undefined) {
+    newCategoryIds = [
+      ...new Set(
+        requestedCategoryIds
+          .map((categoryId) => categoryId.trim())
+          .filter(Boolean),
+      ),
+    ];
+
+    const validCategories = await getActiveCategoryIds(
+      db,
+      newCategoryIds,
+    );
+
+    if (validCategories.length !== newCategoryIds.length) {
+      throw new Error("One or more selected categories are invalid.");
+    }
+
+    const currentDetail = await getAdminProductDetailById(
+      db,
+      id,
+    );
+
+    previousCategoryIds =
+      currentDetail?.categories.map((category) => category.id) ?? [];
+  }
+
+  const updatedProduct = await updateProductRecord(
+    db,
+    id,
+    data,
+  );
+
+  if (!updatedProduct) {
+    throw new Error("Unable to update product.");
+  }
+
+  if (newCategoryIds !== undefined) {
+    try {
+      await deleteProductCategoryRecords(db, id);
+
+      await createProductCategoryRecords(
+        db,
+        id,
+        newCategoryIds,
+      );
+    } catch (error) {
+      // Best-effort restoration of previous category assignments.
+      try {
+        await deleteProductCategoryRecords(db, id);
+
+        await createProductCategoryRecords(
+          db,
+          id,
+          previousCategoryIds,
+        );
+      } catch (rollbackError) {
+        console.error(
+          "Product category rollback error:",
+          rollbackError,
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  return updatedProduct;
 }
+
+
+/**
+ * Delete a product.
+ */
+export async function deleteProduct(
+  db: AppDatabase,
+  id: string,
+) {
+  const product = await getProductById(db, id);
+
+  if (!product) {
+    throw new Error("Product not found.");
+  }
+
+  const deletedProduct = await deleteProductRecord(db, id);
+
+  if (!deletedProduct) {
+    throw new Error("Unable to delete product.");
+  }
+
+  return deletedProduct;
+}
+
 
 /**
  * Publish a product.
@@ -259,4 +419,14 @@ export async function archiveProduct(
   return updateProductRecord(db, id, {
     status: "archived",
   });
+}
+
+/**
+ * Get a product detail for admin management.
+ */
+export async function getProductDetailForAdmin(
+  db: AppDatabase,
+  id: string,
+) {
+  return getAdminProductDetailById(db, id);
 }
