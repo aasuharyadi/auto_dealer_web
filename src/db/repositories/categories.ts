@@ -1,7 +1,7 @@
 
-import { asc, eq } from "drizzle-orm";
+import { asc, count, eq } from "drizzle-orm";
 import type { AppDatabase } from "../client";
-import { categories } from "../schema";
+import { categories, productCategories  } from "../schema";
 
 /**
  * Get all active categories ordered by sort order.
@@ -56,6 +56,22 @@ export async function getCategoryById(
     .limit(1);
 
   return result[0] ?? null;
+}
+
+
+/**
+ * Count products associated with a category.
+ */
+export async function countProductsByCategory(
+  db: AppDatabase,
+  categoryId: string,
+) {
+  const result = await db
+    .select({ total: count() })
+    .from(productCategories)
+    .where(eq(productCategories.categoryId, categoryId));
+
+  return result[0]?.total ?? 0;
 }
 
 /**
@@ -113,6 +129,21 @@ export async function updateCategoryRecord(
       ...data,
       updatedAt: new Date(),
     })
+    .where(eq(categories.id, id))
+    .returning();
+
+  return result[0] ?? null;
+}
+
+/**
+ * Delete a category record.
+ */
+export async function deleteCategoryRecord(
+  db: AppDatabase,
+  id: string,
+) {
+  const result = await db
+    .delete(categories)
     .where(eq(categories.id, id))
     .returning();
 

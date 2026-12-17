@@ -7,6 +7,8 @@ import {
   getCategoryById,
   getCategoryBySlugAnyStatus,
   updateCategoryRecord,
+  countProductsByCategory,
+  deleteCategoryRecord,
 } from "../db/repositories/categories";
 
 /**
@@ -205,4 +207,29 @@ export async function deactivateCategory(
   return updateCategoryRecord(db, id, {
     isActive: false,
   });
+}
+
+/**
+ * Safely delete a category.
+ * Categories associated with products cannot be deleted.
+ */
+export async function deleteCategory(
+  db: AppDatabase,
+  id: string,
+) {
+  const category = await getCategoryById(db, id);
+
+  if (!category) {
+    throw new Error("Category not found.");
+  }
+
+  const productCount = await countProductsByCategory(db, id);
+
+  if (productCount > 0) {
+    throw new Error(
+      `Cannot delete category. It is currently used by ${productCount} product(s).`,
+    );
+  }
+
+  return deleteCategoryRecord(db, id);
 }
