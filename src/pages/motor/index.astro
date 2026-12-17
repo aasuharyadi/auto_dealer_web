@@ -1,40 +1,64 @@
 ---
 export const prerender = false;
 
+import { env } from "cloudflare:workers";
+
 import PublicLayout from "../../layouts/PublicLayout.astro";
 import SiteHeader from "../../components/public/SiteHeader.astro";
 import ProductGrid from "../../components/public/ProductGrid.astro";
 import PublicFooter from "../../components/public/PublicFooter.astro";
+
 import { businessConfig } from "../../lib/business-config";
+import { createDb } from "../../db/client";
+import { getActiveCategories } from "../../db/repositories/categories";
+import { getCatalogProducts } from "../../db/repositories/products";
 
-import { motorcycles } from "../../lib/product-data";
+// Database connection
+const db = createDb(env.DB);
 
-const categories = ["Matic", "Sport", "Bebek"];
+// Load categories and published products
+const [categories, catalogProducts] = await Promise.all([
+  getActiveCategories(db),
+  getCatalogProducts(db),
+]);
 
+// Search and category filter
 const query = Astro.url.searchParams.get("q")?.trim() ?? "";
 const requestedCategory =
   Astro.url.searchParams.get("category") ?? "";
 
-const category = categories.includes(requestedCategory)
+const category = categories.some(
+  (item) => item.slug === requestedCategory,
+)
   ? requestedCategory
   : "";
 
-const filteredMotorcycles = motorcycles.filter((motorcycle) => {
-  const matchesSearch =
-    motorcycle.name.toLowerCase().includes(query.toLowerCase());
+const filteredProducts = catalogProducts.filter((product) => {
+  const searchText = [
+    product.name,
+    product.summary ?? "",
+    product.description ?? "",
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  const matchesSearch = searchText.includes(query.toLowerCase());
 
   const matchesCategory =
-    !category || motorcycle.category === category;
+    !category ||
+    product.categories.some((item) => item.slug === category);
 
   return matchesSearch && matchesCategory;
 });
 
 // Pagination
 const pageSize = 6;
-const totalItems = filteredMotorcycles.length;
+const totalItems = filteredProducts.length;
 const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
 
-const requestedPage = Number(Astro.url.searchParams.get("page") ?? 1);
+const requestedPage = Number(
+  Astro.url.searchParams.get("page") ?? 1,
+);
 
 const currentPage =
   Number.isInteger(requestedPage) && requestedPage > 0
@@ -42,10 +66,32 @@ const currentPage =
     : 1;
 
 const startIndex = (currentPage - 1) * pageSize;
-const paginatedMotorcycles = filteredMotorcycles.slice(
+
+const paginatedProducts = filteredProducts.slice(
   startIndex,
   startIndex + pageSize,
 );
+
+// Map database records to ProductGrid props
+const currencyFormatter = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0,
+});
+
+const productItems = paginatedProducts.map((product) => ({
+  name: product.name,
+  category: product.categories.map((item) => item.name).join(", "),
+  description: product.summary ?? undefined,
+  price:
+    product.price !== null
+      ? currencyFormatter.format(product.price)
+      : "Hubungi Dealer",
+  imageAlt: product.name,
+  href: `/motor/${product.slug}`,
+  badge: product.isFeatured ? "Unggulan" : undefined,
+  buttonText: "Lihat Detail",
+}));
 
 function getPageUrl(page: number) {
   const params = new URLSearchParams();
@@ -57,7 +103,6 @@ function getPageUrl(page: number) {
 
   return `/motor?${params.toString()}`;
 }
-
 ---
 
 <PublicLayout
@@ -123,8 +168,11 @@ function getPageUrl(page: number) {
             <option value="">Semua Kategori</option>
 
             {categories.map((item) => (
-              <option value={item} selected={category === item}>
-                {item}
+              <option
+                value={item.slug}
+                selected={category === item.slug}
+              >
+                {item.name}
               </option>
             ))}
           </select>
@@ -168,9 +216,9 @@ function getPageUrl(page: number) {
         </div>
       </div>
 
-      {paginatedMotorcycles.length > 0 ? (
+      {productItems.length > 0 ? (
           <ProductGrid
-            items={paginatedMotorcycles}
+            items={productItems}
             columns={3}
           />
         ) : (

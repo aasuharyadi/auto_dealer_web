@@ -1,0 +1,161 @@
+
+---
+export const prerender = false;
+
+import { env } from "cloudflare:workers";
+
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { createDb } from "../../../db/client";
+import { getCategories } from "../../../services/categories";
+const successCode = Astro.url.searchParams.get("success");
+
+const db = createDb(env.DB);
+const categories = await getCategories(db);
+
+const dateFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
+---
+
+<AdminLayout title="Categories">
+  <section>
+    {successCode === "created" && (
+      <div
+        role="status"
+        class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700"
+      >
+        Category successfully created.
+      </div>
+    )}
+
+    <!-- Page Heading -->
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div>
+        <h2 class="text-2xl font-bold">Categories</h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Manage your product categories.
+        </p>
+      </div>
+
+      <a
+        href="/admin/categories/new"
+        class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+      >
+        + Add Category
+      </a>
+    </div>
+
+    <!-- Summary -->
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Total Categories</p>
+        <p class="mt-2 text-2xl font-bold">{categories.length}</p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Active</p>
+        <p class="mt-2 text-2xl font-bold text-green-600">
+          {categories.filter((category) => category.isActive).length}
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Inactive</p>
+        <p class="mt-2 text-2xl font-bold text-slate-500">
+          {categories.filter((category) => !category.isActive).length}
+        </p>
+      </div>
+    </div>
+
+    <!-- Category Table -->
+    <div class="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div class="border-b border-slate-200 px-6 py-5">
+        <h3 class="font-semibold">All Categories</h3>
+        <p class="mt-1 text-sm text-slate-500">
+          A list of all categories in your catalog.
+        </p>
+      </div>
+
+      {categories.length > 0 ? (
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-6 py-4 font-semibold">Category</th>
+                <th class="px-6 py-4 font-semibold">Slug</th>
+                <th class="px-6 py-4 font-semibold">Sort Order</th>
+                <th class="px-6 py-4 font-semibold">Status</th>
+                <th class="px-6 py-4 font-semibold">Created</th>
+                <th class="px-6 py-4 text-right font-semibold">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody class="divide-y divide-slate-100">
+              {categories.map((category) => (
+                <tr class="transition hover:bg-slate-50">
+                  <td class="px-6 py-4">
+                    <p class="font-semibold text-slate-800">
+                      {category.name}
+                    </p>
+                    <p class="mt-1 max-w-xs truncate text-xs text-slate-500">
+                      {category.description || "No description"}
+                    </p>
+                  </td>
+
+                  <td class="px-6 py-4 text-slate-600">
+                    {category.slug}
+                  </td>
+
+                  <td class="px-6 py-4 text-slate-600">
+                    {category.sortOrder}
+                  </td>
+
+                  <td class="px-6 py-4">
+                    {category.isActive ? (
+                      <span class="inline-flex rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
+                        Active
+                      </span>
+                    ) : (
+                      <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                        Inactive
+                      </span>
+                    )}
+                  </td>
+
+                  <td class="whitespace-nowrap px-6 py-4 text-slate-500">
+                    {dateFormatter.format(category.createdAt)}
+                  </td>
+                  <td class="whitespace-nowrap px-6 py-4 text-right">
+                    <a
+                      href={`/admin/categories/${category.id}/edit`}
+                      class="inline-flex rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                    >
+                      Edit
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div class="px-6 py-16 text-center">
+          <p class="font-semibold text-slate-700">
+            No categories found
+          </p>
+          <p class="mt-2 text-sm text-slate-500">
+            Create your first category to get started.
+          </p>
+        </div>
+      )}
+
+      <div class="border-t border-slate-200 px-6 py-4">
+        <p class="text-xs text-slate-500">
+          Showing {categories.length} categories
+        </p>
+      </div>
+    </div>
+  </section>
+</AdminLayout>

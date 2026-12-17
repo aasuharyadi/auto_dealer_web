@@ -7,6 +7,51 @@ interface Props {
 }
 
 const { title } = Astro.props;
+
+const navigation = [
+  {
+    label: "Dashboard",
+    href: "/admin",
+    icon: "⌂",
+  },
+  {
+    label: "Catalog",
+    items: [
+      {
+        label: "Categories",
+        href: "/admin/categories",
+        icon: "▦",
+      },
+      {
+        label: "Products",
+        href: "/admin/products",
+        icon: "□",
+      },
+    ],
+  },
+  {
+    label: "Marketing",
+    items: [
+      {
+        label: "Promotions",
+        href: "/admin/promotions",
+        icon: "◇",
+      },
+    ],
+  },
+  {
+    label: "Content",
+    items: [
+      {
+        label: "Media Library",
+        href: "/admin/media",
+        icon: "▧",
+      },
+    ],
+  },
+];
+
+const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -19,6 +64,163 @@ const { title } = Astro.props;
   </head>
 
   <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-    <slot />
+    <div class="min-h-screen lg:flex">
+      <!-- Mobile Navigation -->
+<div class="border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+  <details class="group">
+    <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+      <span class="flex items-center gap-2">
+        <span>☰</span>
+        Menu
+      </span>
+
+      <span class="transition-transform group-open:rotate-180">
+        ▼
+      </span>
+    </summary>
+
+    <nav class="mt-3 space-y-5 border-t border-slate-100 pt-4">
+      {navigation.map((group) => (
+        <div>
+                {group.items ? (
+                  <>
+                    <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      {group.label}
+                    </p>
+
+                    <div class="space-y-1">
+                      {group.items.map((item) => {
+                        const active = currentPath === item.href;
+
+                        return (
+                          <a
+                            href={item.href}
+                            class:list={[
+                              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
+                              active
+                                ? "bg-blue-50 text-blue-700"
+                                : "text-slate-600 hover:bg-slate-100",
+                            ]}
+                          >
+                            <span>{item.icon}</span>
+                            {item.label}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <a
+                    href={group.href}
+                    class:list={[
+                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
+                      currentPath === group.href
+                        ? "bg-blue-50 text-blue-700"
+                        : "text-slate-600 hover:bg-slate-100",
+                    ]}
+                  >
+                    <span>{group.icon}</span>
+                    {group.label}
+                  </a>
+                )}
+              </div>
+            ))}
+
+            <div class="border-t border-slate-100 pt-3">
+              <a
+                href="/"
+                class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-500 hover:bg-slate-100"
+              >
+                ← Back to Website
+              </a>
+            </div>
+          </nav>
+        </details>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block lg:min-h-screen">
+        <div class="flex h-16 items-center border-b border-slate-200 px-6">
+          <a href="/admin" class="text-lg font-bold tracking-tight">
+            Business Admin
+          </a>
+        </div>
+
+        <nav class="space-y-6 p-4">
+          {navigation.map((group) => (
+            <div>
+              {group.items ? (
+                <>
+                  <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    {group.label}
+                  </p>
+
+                  <div class="space-y-1">
+                    {group.items.map((item) => {
+                      const active = currentPath === item.href;
+
+                      return (
+                        <a
+                          href={item.href}
+                          class:list={[
+                            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
+                            active
+                              ? "bg-blue-50 text-blue-700"
+                              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                          ]}
+                        >
+                          <span>{item.icon}</span>
+                          {item.label}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <a
+                  href={group.href}
+                  class:list={[
+                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
+                    currentPath === group.href
+                      ? "bg-blue-50 text-blue-700"
+                      : "text-slate-600 hover:bg-slate-100",
+                  ]}
+                >
+                  <span>{group.icon}</span>
+                  {group.label}
+                </a>
+              )}
+            </div>
+          ))}
+        </nav>
+
+        <div class="border-t border-slate-200 p-4">
+          <a
+            href="/"
+            class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          >
+            ← Back to Website
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="min-w-0 flex-1">
+        <header class="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6 lg:px-8">
+          <div>
+            <h1 class="text-lg font-semibold">{title}</h1>
+          </div>
+
+          <div class="text-sm text-slate-500">
+            Admin Panel
+          </div>
+        </header>
+
+        <main class="p-6 lg:p-8">
+          <slot />
+        </main>
+      </div>
+
+    </div>
   </body>
 </html>
