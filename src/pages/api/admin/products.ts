@@ -48,6 +48,7 @@ export const POST: APIRoute = async ({ request }) => {
     const sku = getString(formData, "sku");
     const summary = getString(formData, "summary");
     const description = getString(formData, "description");
+    const imageMediaId = getString(formData, "imageMediaId") || null;
     const rawPrice = getString(formData, "price");
     const rawCompareAtPrice = getString(formData, "compareAtPrice");
     const currency = getString(formData, "currency") || "IDR";
@@ -138,6 +139,7 @@ export const POST: APIRoute = async ({ request }) => {
       sku: sku || null,
       summary: summary || null,
       description: description || null,
+      imageMediaId,
       price,
       compareAtPrice,
       currency,

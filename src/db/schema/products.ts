@@ -1,10 +1,13 @@
 
+
 import {
   integer,
   sqliteTable,
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+
+import { media } from "./media";
 
 export type ProductStatus = "draft" | "published" | "archived";
 
@@ -24,6 +27,10 @@ export const products = sqliteTable(
     summary: text("summary"),
 
     description: text("description"),
+
+    imageMediaId: text("image_media_id").references(() => media.id, {
+      onDelete: "set null",
+    }),
 
     price: integer("price"),
 

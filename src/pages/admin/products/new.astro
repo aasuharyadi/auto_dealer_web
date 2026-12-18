@@ -7,11 +7,13 @@ import { env } from "cloudflare:workers";
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import { createDb } from "../../../db/client";
 import { getCategories } from "../../../services/categories";
+import { getMediaForAdmin } from "../../../services/media";
 
 const db = createDb(env.DB);
 
 const categories = await getCategories(db);
 const activeCategories = categories.filter((category) => category.isActive);
+const mediaItems = await getMediaForAdmin(db);
 
 const errorCode = Astro.url.searchParams.get("error");
 
@@ -133,6 +135,60 @@ const errorMessage = errorCode
           placeholder="e.g. HND-BEAT-001"
           class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
+      </div>
+
+      <!-- Product Image -->
+      <div>
+        <label
+          for="imageMediaId"
+          class="mb-2 block text-sm font-semibold text-slate-700"
+        >
+          Product Image
+        </label>
+
+        <select
+          id="imageMediaId"
+          name="imageMediaId"
+          class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        >
+          <option value="">No image selected</option>
+
+          {mediaItems.map((item) => (
+            <option
+              value={item.id}
+              data-image-url={`/api/media/${item.id}`}
+              data-filename={item.originalName}
+            >
+              {item.originalName}
+            </option>
+          ))}
+        </select>
+
+        <p class="mt-1.5 text-xs text-slate-400">
+          Select an image from the Media Library. Image selection is optional.
+        </p>
+
+        <!-- Image Preview -->
+        <div
+          id="product-image-preview"
+          class="mt-4 hidden rounded-lg border border-slate-200 p-3"
+        >
+          <p class="mb-2 text-xs font-semibold text-slate-500">
+            Selected Image Preview
+          </p>
+
+          <img
+            id="product-image-preview-img"
+            src=""
+            alt="Selected product image preview"
+            class="max-h-56 w-auto rounded-lg object-contain"
+          />
+
+          <p
+            id="product-image-preview-name"
+            class="mt-2 break-all text-xs text-slate-500"
+          ></p>
+        </div>
       </div>
 
       <!-- Categories -->
@@ -341,5 +397,54 @@ const errorMessage = errorCode
         </button>
       </div>
     </form>
+
+    <script>
+      const imageSelect = document.querySelector(
+        "#imageMediaId",
+      ) as HTMLSelectElement | null;
+
+      const imagePreview = document.querySelector(
+        "#product-image-preview",
+      ) as HTMLDivElement | null;
+
+      const imagePreviewImg = document.querySelector(
+        "#product-image-preview-img",
+      ) as HTMLImageElement | null;
+
+      const imagePreviewName = document.querySelector(
+        "#product-image-preview-name",
+      ) as HTMLParagraphElement | null;
+
+      imageSelect?.addEventListener("change", () => {
+        if (
+          !imageSelect ||
+          !imagePreview ||
+          !imagePreviewImg ||
+          !imagePreviewName
+        ) {
+          return;
+        }
+
+        const selectedOption =
+          imageSelect.options[imageSelect.selectedIndex];
+
+        const imageUrl = selectedOption?.dataset.imageUrl;
+        const filename = selectedOption?.dataset.filename;
+
+        if (!imageUrl) {
+          imagePreview.classList.add("hidden");
+          imagePreviewImg.src = "";
+          imagePreviewName.textContent = "";
+          return;
+        }
+
+        imagePreviewImg.src = imageUrl;
+        imagePreviewName.textContent = filename ?? "";
+
+        imagePreview.classList.remove("hidden");
+      });
+    </script>
+
+    
   </section>
 </AdminLayout>

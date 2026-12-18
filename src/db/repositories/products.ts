@@ -10,6 +10,7 @@ import {
 
 import type { AppDatabase } from "../client";
 import { categories } from "../schema/categories";
+import { media } from "../schema/media";
 import { productCategories } from "../schema/product-categories";
 import { products } from "../schema/products";
 
@@ -199,6 +200,7 @@ export async function updateProductRecord(
       | "sku"
       | "summary"
       | "description"
+      | "imageMediaId"
       | "price"
       | "compareAtPrice"
       | "currency"
@@ -312,9 +314,28 @@ export async function getProductBySku(
  * including their assigned categories.
  */
 export async function getAdminProducts(db: AppDatabase) {
-  const productList = await db
-    .select()
+    const productList = await db
+    .select({
+      id: products.id,
+      name: products.name,
+      slug: products.slug,
+      sku: products.sku,
+      summary: products.summary,
+      description: products.description,
+      price: products.price,
+      compareAtPrice: products.compareAtPrice,
+      currency: products.currency,
+      status: products.status,
+      isFeatured: products.isFeatured,
+      sortOrder: products.sortOrder,
+      publishedAt: products.publishedAt,
+      imageMediaId: products.imageMediaId,
+      imageFilename: media.originalName,
+      createdAt: products.createdAt,
+      updatedAt: products.updatedAt,
+    })
     .from(products)
+    .leftJoin(media, eq(products.imageMediaId, media.id))
     .orderBy(desc(products.updatedAt), asc(products.sortOrder));
 
   if (productList.length === 0) {
@@ -419,4 +440,23 @@ export async function deleteProductRecord(
     .delete(products)
     .where(eq(products.id, id))
     .returning();
+}
+
+
+/**
+ * Get products using a specific media item.
+ */
+export async function getProductsUsingMedia(
+  db: AppDatabase,
+  mediaId: string,
+) {
+  return db
+    .select({
+      id: products.id,
+      name: products.name,
+      slug: products.slug,
+      status: products.status,
+    })
+    .from(products)
+    .where(eq(products.imageMediaId, mediaId));
 }

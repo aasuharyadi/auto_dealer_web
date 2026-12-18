@@ -15,6 +15,13 @@
       "when": 1797526572862,
       "tag": "0001_create_media",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797567269164,
+      "tag": "0002_absent_squirrel_girl",
+      "breakpoints": true
     }
   ]
 }

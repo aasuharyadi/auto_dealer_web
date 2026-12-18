@@ -1,0 +1,517 @@
+---
+export const prerender = false;
+
+import { env } from "cloudflare:workers";
+
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { createDb } from "../../../db/client";
+import { getMediaForAdmin } from "../../../services/media";
+
+const db = createDb(env.DB);
+const mediaItems = await getMediaForAdmin(db);
+
+const totalSize = mediaItems.reduce(
+  (total, item) => total + item.size,
+  0,
+);
+
+function formatFileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+const dateFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
+---
+
+<AdminLayout title="Media Library">
+  <section>
+    <!-- Page Heading -->
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div>
+        <h2 class="text-2xl font-bold">Media Library</h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Manage your uploaded images and media files.
+        </p>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Total Media</p>
+        <p class="mt-2 text-2xl font-bold">{mediaItems.length}</p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Total Storage Used</p>
+        <p class="mt-2 text-2xl font-bold">
+          {formatFileSize(totalSize)}
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-5">
+        <p class="text-sm text-slate-500">Supported Formats</p>
+        <p class="mt-2 text-lg font-bold">JPEG, PNG, WebP, AVIF</p>
+      </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="mt-8 rounded-xl border border-slate-200 bg-white p-6">
+      <h3 class="font-semibold">Upload Media</h3>
+      <p class="mt-1 text-sm text-slate-500">
+        Upload an image to your media library. Maximum file size: 5 MB.
+      </p>
+
+      <form id="media-upload-form" class="mt-5 space-y-4">
+        <div>
+          <label
+            for="media-file"
+            class="mb-2 block text-sm font-medium text-slate-700"
+          >
+            Select Image
+          </label>
+
+          <input
+            id="media-file"
+            name="file"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            required
+            class="block w-full rounded-lg border border-slate-300 bg-white text-sm text-slate-600 file:mr-4 file:border-0 file:bg-slate-100 file:px-4 file:py-3 file:text-sm file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
+          />
+        </div>
+
+        <div>
+          <label
+            for="media-alt-text"
+            class="mb-2 block text-sm font-medium text-slate-700"
+          >
+            Alt Text
+          </label>
+
+          <input
+            id="media-alt-text"
+            name="altText"
+            type="text"
+            maxlength="500"
+            placeholder="Describe this image"
+            class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          />
+        </div>
+
+        <div
+          id="media-upload-status"
+          class="hidden rounded-lg px-4 py-3 text-sm"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <button
+          type="submit"
+          id="media-upload-button"
+          class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Upload Image
+        </button>
+      </form>
+    </div>
+
+    <div
+      id="media-delete-status"
+      class="mt-4 hidden rounded-lg px-4 py-3 text-sm"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <!-- Media Grid -->
+    <div class="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div class="border-b border-slate-200 px-6 py-5">
+        <h3 class="font-semibold">All Media</h3>
+        <p class="mt-1 text-sm text-slate-500">
+          Browse and manage your uploaded media files.
+        </p>
+      </div>
+
+      {mediaItems.length > 0 ? (
+        <div class="grid gap-5 p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {mediaItems.map((item) => (
+            <article class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <a
+                href={`/api/media/${item.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex aspect-[4/3] items-center justify-center overflow-hidden bg-slate-100"
+              >
+                <img
+                  src={`/api/media/${item.id}`}
+                  alt={item.altText || item.originalName}
+                  loading="lazy"
+                  class="h-full w-full object-contain"
+                />
+              </a>
+
+              <div class="space-y-3 p-4">
+                <div>
+                  <p
+                    class="truncate text-sm font-semibold text-slate-800"
+                    title={item.originalName}
+                  >
+                    {item.originalName}
+                  </p>
+
+                  <p class="mt-1 text-xs text-slate-500">
+                    {item.mimeType} · {formatFileSize(item.size)}
+                  </p>
+                </div>
+
+                <div class="space-y-2">
+                  <label
+                    for={`alt-text-${item.id}`}
+                    class="block text-xs font-semibold text-slate-600"
+                  >
+                    Alt Text
+                  </label>
+
+                  <input
+                    id={`alt-text-${item.id}`}
+                    type="text"
+                    maxlength="500"
+                    value={item.altText ?? ""}
+                    data-alt-text-input={item.id}
+                    placeholder="Describe this image"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+
+                  <button
+                    type="button"
+                    data-save-alt-text={item.id}
+                    class="w-full rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Save Alt Text
+                  </button>
+
+                  <p
+                    data-alt-text-status={item.id}
+                    class="hidden text-xs"
+                    role="status"
+                    aria-live="polite"
+                  ></p>
+                </div>
+
+                <p class="text-xs text-slate-400">
+                  Uploaded {dateFormatter.format(item.createdAt)}
+                </p>
+
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    data-copy-url={`/api/media/${item.id}`}
+                    class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    Copy URL
+                  </button>
+
+                  <a
+                    href={`/api/media/${item.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    Preview
+                  </a>
+
+                  <button
+                    type="button"
+                    data-delete-media={item.id}
+                    data-filename={item.originalName}
+                    class="w-full rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
+                </div>
+
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="px-6 py-16 text-center">
+          <p class="font-semibold text-slate-700">
+            No media found
+          </p>
+          <p class="mt-2 text-sm text-slate-500">
+            Upload your first image to get started.
+          </p>
+        </div>
+      )}
+
+      <div class="border-t border-slate-200 px-6 py-4">
+        <p class="text-xs text-slate-500">
+          Showing {mediaItems.length} media files
+        </p>
+      </div>
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  const uploadForm = document.querySelector<HTMLFormElement>(
+    "#media-upload-form",
+  );
+
+  const uploadButton = document.querySelector<HTMLButtonElement>(
+    "#media-upload-button",
+  );
+
+  const uploadStatus = document.querySelector<HTMLDivElement>(
+    "#media-upload-status",
+  );
+
+  uploadForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!uploadForm || !uploadButton || !uploadStatus) return;
+
+    const formData = new FormData(uploadForm);
+
+    uploadButton.disabled = true;
+    uploadButton.textContent = "Uploading...";
+
+    uploadStatus.className =
+      "rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700";
+    uploadStatus.textContent = "Uploading media, please wait...";
+
+    try {
+      const response = await fetch("/api/admin/media", {
+        method: "POST",
+        body: formData,
+      });
+
+      const result: unknown = await response.json();
+
+        if (typeof result !== "object" || result === null) {
+        throw new Error("Invalid server response.");
+        }
+
+        const payload = result as {
+        success?: unknown;
+        message?: unknown;
+        };
+
+        if (!response.ok || payload.success !== true) {
+        throw new Error(
+            typeof payload.message === "string"
+            ? payload.message
+            : "Unable to upload media.",
+        );
+      }
+
+      uploadStatus.className =
+        "rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700";
+      uploadStatus.textContent = "Media uploaded successfully.";
+
+      uploadForm.reset();
+
+      window.location.reload();
+    } catch (error) {
+      uploadStatus.className =
+        "rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700";
+      uploadStatus.textContent =
+        error instanceof Error
+          ? error.message
+          : "Unable to upload media.";
+    } finally {
+      uploadButton.disabled = false;
+      uploadButton.textContent = "Upload Image";
+    }
+  });
+
+  
+  const deleteStatus = document.querySelector<HTMLDivElement>(
+    "#media-delete-status",
+  );
+
+  document.querySelectorAll<HTMLButtonElement>("[data-delete-media]").forEach(
+    (button) => {
+      button.addEventListener("click", async () => {
+        const id = button.dataset.deleteMedia;
+        const filename = button.dataset.filename || "this media";
+
+        if (!id || !deleteStatus) return;
+
+        const confirmed = window.confirm(
+          `Are you sure you want to delete "${filename}"?`,
+        );
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+        button.textContent = "Deleting...";
+
+        deleteStatus.className =
+          "mt-4 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700";
+        deleteStatus.textContent = "Deleting media, please wait...";
+
+        try {
+          const response = await fetch("/api/admin/media", {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ id }),
+          });
+
+          const result: unknown = await response.json();
+
+          if (typeof result !== "object" || result === null) {
+            throw new Error("Invalid server response.");
+          }
+
+          const payload = result as {
+            success?: unknown;
+            message?: unknown;
+            products?: unknown;
+          };
+
+          if (!response.ok || payload.success !== true) {
+            let message =
+              typeof payload.message === "string"
+                ? payload.message
+                : "Unable to delete media.";
+
+            if (
+              response.status === 409 &&
+              Array.isArray(payload.products)
+            ) {
+              message += ` Products using this image: ${payload.products.join(", ")}.`;
+            }
+
+            throw new Error(message);
+          }
+
+          deleteStatus.className =
+            "mt-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700";
+          deleteStatus.textContent = "Media deleted successfully.";
+
+          window.location.reload();
+        } catch (error) {
+          deleteStatus.className =
+            "mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700";
+          deleteStatus.textContent =
+            error instanceof Error
+              ? error.message
+              : "Unable to delete media.";
+
+          button.disabled = false;
+          button.textContent = "Delete";
+        }
+      });
+    },
+  );
+
+
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-url]").forEach(
+    (button) => {
+      button.addEventListener("click", async () => {
+        const path = button.dataset.copyUrl;
+
+        if (!path) return;
+
+        try {
+          await navigator.clipboard.writeText(
+            new URL(path, window.location.origin).href,
+          );
+
+          button.textContent = "Copied!";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+      });
+    },
+  );
+
+  document.querySelectorAll<HTMLButtonElement>("[data-save-alt-text]").forEach(
+    (button) => {
+      button.addEventListener("click", async () => {
+        const id = button.dataset.saveAltText;
+
+        if (!id) return;
+
+        const input = document.querySelector<HTMLInputElement>(
+          `[data-alt-text-input="${id}"]`,
+        );
+
+        const status = document.querySelector<HTMLParagraphElement>(
+          `[data-alt-text-status="${id}"]`,
+        );
+
+        if (!input || !status) return;
+
+        const altText = input.value.trim();
+
+        if (altText.length > 500) {
+          status.className = "text-xs text-red-600";
+          status.textContent = "Alt Text must not exceed 500 characters.";
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Saving...";
+
+        status.className = "text-xs text-blue-600";
+        status.textContent = "Saving metadata...";
+
+        try {
+          const response = await fetch(
+            `/api/admin/media/${encodeURIComponent(id)}`,
+            {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                altText: altText || null,
+              }),
+            },
+          );
+
+          const result: unknown = await response.json();
+
+          if (typeof result !== "object" || result === null) {
+            throw new Error("Invalid server response.");
+          }
+
+          const payload = result as {
+            success?: unknown;
+            error?: unknown;
+          };
+
+          if (!response.ok || payload.success !== true) {
+            throw new Error(
+              typeof payload.error === "string"
+                ? payload.error
+                : "Unable to update Alt Text.",
+            );
+          }
+
+          status.className = "text-xs text-green-600";
+          status.textContent = "Alt Text saved successfully.";
+        } catch (error) {
+          status.className = "text-xs text-red-600";
+          status.textContent =
+            error instanceof Error
+              ? error.message
+              : "Unable to update Alt Text.";
+        } finally {
+          button.disabled = false;
+          button.textContent = "Save Alt Text";
+        }
+      });
+    },
+  );
+</script>

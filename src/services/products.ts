@@ -15,6 +15,7 @@ import {
   getAdminProductDetailById,
 } from "../db/repositories/products";
 
+import { getMediaById } from "../db/repositories/media";
 
 /**
  * Get all products for admin management.
@@ -35,6 +36,7 @@ export interface CreateProductInput {
   isFeatured?: boolean;
   sortOrder?: number;
   categoryIds?: string[];
+  imageMediaId?: string | null;
 }
 
 export interface UpdateProductInput {
@@ -49,6 +51,7 @@ export interface UpdateProductInput {
   isFeatured?: boolean;
   sortOrder?: number;
   categoryIds?: string[];
+  imageMediaId?: string | null;
 }
 
 function normalizeText(value: string) {
@@ -107,6 +110,19 @@ function validateProductInput(
     !/^[A-Za-z]{3}$/.test(input.currency.trim())
   ) {
     throw new Error("Currency must be a valid three-letter code.");
+  }
+}
+
+async function ensureValidMedia(
+  db: AppDatabase,
+  imageMediaId: string | null | undefined,
+) {
+  if (imageMediaId == null) return;
+
+  const mediaItem = await getMediaById(db, imageMediaId);
+
+  if (!mediaItem) {
+    throw new Error("Selected product image is invalid.");
   }
 }
 
@@ -187,6 +203,8 @@ export async function createProduct(
     throw new Error("One or more selected categories are invalid.");
   }
 
+  await ensureValidMedia(db, input.imageMediaId);
+
   // Create product record.
   const product = await createProductRecord(db, {
     name,
@@ -194,6 +212,7 @@ export async function createProduct(
     sku,
     summary: input.summary?.trim() || null,
     description: input.description?.trim() || null,
+    imageMediaId: input.imageMediaId ?? null,
     price: input.price ?? null,
     compareAtPrice: input.compareAtPrice ?? null,
     currency: input.currency?.trim().toUpperCase() || "IDR",
@@ -243,6 +262,10 @@ export async function updateProduct(
 
   if (!existingProduct) {
     throw new Error("Product not found.");
+  }
+
+  if (input.imageMediaId !== undefined) {
+    await ensureValidMedia(db, input.imageMediaId);
   }
 
   const {

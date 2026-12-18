@@ -49,36 +49,7 @@ import {
       imageAlt="Ilustrasi pilihan sepeda motor Honda"
     />
 
-    <!-- 3. About Section -->
-    <AboutSection
-      eyebrow={aboutData.eyebrow}
-      title={aboutData.title}
-      description={aboutData.description}
-      image={aboutData.image}
-      imageAlt={aboutData.imageAlt}
-      historyTitle={aboutData.history.title}
-      historyParagraphs={aboutData.history.paragraphs}
-    />
-
-    <!-- 4. Visi & Misi -->
-    <VisionMission
-      visionTitle={aboutData.vision.title}
-      visionDescription={aboutData.vision.description}
-      missionTitle={aboutData.mission.title}
-      missionItems={aboutData.mission.items}
-    />
-
-    <!-- 5. Company Values -->
-    <CompanyValues
-      items={aboutData.values}
-    />
-
-    <!-- 6. Business Advantages -->
-    <BusinessAdvantages
-      items={aboutData.advantages}
-    />
-
-    <!-- 7. Motorcycle Categories -->
+    <!-- 3. Motorcycle Categories -->
     <CategorySection
       title="Jelajahi Kategori Motor"
       description="Temukan kategori sepeda motor yang sesuai dengan kebutuhan perjalanan Anda."
@@ -86,7 +57,7 @@ import {
       columns={3}
     />
 
-    <!-- 8. Featured Motorcycles -->
+    <!-- 4. Featured Motorcycles -->
     <ProductGrid
       title="Motor Pilihan Kami"
       description="Kenali beberapa pilihan motor unggulan yang tersedia di dealer kami."
@@ -94,7 +65,7 @@ import {
       columns={3}
     />
 
-    <!-- 9. Promotion -->
+    <!-- 5. Promotion -->
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <PromotionBanner
         eyebrow="Informasi Dealer"
@@ -106,6 +77,35 @@ import {
         variant="primary"
       />
     </section>
+
+    <!-- 6. About Section -->
+    <AboutSection
+      eyebrow={aboutData.eyebrow}
+      title={aboutData.title}
+      description={aboutData.description}
+      image={aboutData.image}
+      imageAlt={aboutData.imageAlt}
+      historyTitle={aboutData.history.title}
+      historyParagraphs={aboutData.history.paragraphs}
+    />
+
+    <!-- 7. Visi & Misi -->
+    <VisionMission
+      visionTitle={aboutData.vision.title}
+      visionDescription={aboutData.vision.description}
+      missionTitle={aboutData.mission.title}
+      missionItems={aboutData.mission.items}
+    />
+
+    <!-- 8. Company Values -->
+    <CompanyValues
+      items={aboutData.values}
+    />
+
+    <!-- 9. Business Advantages -->
+    <BusinessAdvantages
+      items={aboutData.advantages}
+    />
 
     <!-- 10. Contact Section -->
     <ContactSection
